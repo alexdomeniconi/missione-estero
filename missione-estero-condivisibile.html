@@ -1481,7 +1481,7 @@ function bussola(text, expr = "idle", o = {}){
   const side = o.side || curSide, moved = side !== curSide; curSide = side;
   $("walker").style.transform = `translateX(${side === "left" ? -8 : 20}px)`;
   $("propG").setAttribute("transform", `translate(${side === "left" ? 0 : -26} 0)`);
-  $("propG").innerHTML = (PROPS[o.p] || PROPS.none)(o.tilt);
+  $("propG").innerHTML = "";   // niente oggetti accanto a Bussola (valigia, computer...): restano solo gli effetti
   $("fxG").innerHTML = [].concat(o.f || []).map(f => FX[f] ? FX[f]() : "").join("");
   const mood = $("moodG"), cls = MOVE[expr] || "a-bob";
   mood.innerHTML = bussolaBody(expr);
@@ -1562,7 +1562,6 @@ function portoSVG(){
   s += oo(97,71.5,4,3,"dk") + oo(96.4,71,5.2,1,"dk");
   s += oo(128,66,11,8,"crate") + oo(128,66,11,1,"crate2") + oo(128,69.6,11,0.8,"crate2") + oo(133.1,66,0.8,8,"crate2");
   s += oo(140,70,7,4,"crate") + oo(140,70,7,0.8,"crate2");
-  s += oo(34,68.5,11,6,"suit") + oo(34,70.5,11,0.8,"suit2") + oo(37.5,67,4,1.5,"suit2") + oo(36,69,1,5,"suit2") + oo(42,69,1,5,"suit2");
   return `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMax slice">${s}</svg>`;
 }
 $("office").innerHTML = portoSVG();

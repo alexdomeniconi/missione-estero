@@ -387,7 +387,7 @@ function buildOffice(scene){
     if (planeS > 40){ planeS = -1; flight.visible = false; planeT = rand(15, 30); }
   });
 
-  // molo in primo piano: tavole, pali, bitte, cime, casse, una valigia rossa
+  // molo in primo piano: tavole, pali, bitte, cime, casse
   const deckM = M.deck; deckM.map.wrapS = deckM.map.wrapT = THREE.RepeatWrapping; deckM.map.repeat.set(5, 2);
   const deckTop = mesh(new THREE.PlaneGeometry(44, 14), deckM, false, true); deckTop.rotation.x = -Math.PI / 2; at(deckTop, 8, .001, 6);
   add(at(box(44, .4, 14, M.post), 8, -.2, 6), deckTop);
@@ -401,9 +401,6 @@ function buildOffice(scene){
   const coil = mesh(new THREE.TorusGeometry(.38, .1, 8, 24), M.rope); coil.rotation.x = -Math.PI / 2; add(at(coil, 2.2, .1, 1.4), at(coil.clone(), 2.2, .25, 1.4));
   const crate = (x, z, s, m) => { const c = group(box(s, s, s, m), at(box(s * 1.02, s * .1, s * 1.02, M.crateB), 0, s * .3, 0), at(box(s * 1.02, s * .1, s * 1.02, M.crateB), 0, -s * .3, 0)); return at(c, x, s / 2, z); };
   add(crate(14.3, .9, 1.1, M.crateA), crate(15.3, 1.2, .8, M.crateA), crate(14.5, .9, .6, M.crateB).translateY(1.1));
-  const suit = group(mesh(roundedBox(.45, .32, .17, .08), M.suit), at(mesh(new THREE.TorusGeometry(.14, .035, 8, 16, Math.PI), M.dark), 0, .33, 0));
-  [-.22, .22].forEach(x => suit.add(at(box(.05, .64, .36, M.dark), x, 0, 0)));
-  at(suit, 3.3, .34, .9); suit.rotation.y = .3; add(suit);
   // lanterne sul molo
   [4.6, 10.4].forEach((x, i) => {
     const l = group(at(mesh(new THREE.CylinderGeometry(.05, .05, 2.2, 8), M.dark), 0, 1.1, 0), at(box(.32, .4, .32, M.dark), 0, 2.35, 0), at(box(.24, .3, .24, M.lamp, false), 0, 2.35, 0), at(glow("#FFD38A", 1.5, .6), 0, 2.35, .2));
@@ -1008,7 +1005,7 @@ async function init(){
     act.name = null; act.face = undefined; bussola.face(null); bussola.arms.forEach(a => a.userData.ov = null); gag.g.visible = false;
   }
   function pickAct(now){
-    const opts = ["guarda", "guarda", "stiracchia", "balletto", "saluta", "sbircia", "sbircia"].filter(n => n !== act.last);
+    const opts = ["guarda", "guarda", "stiracchia", "balletto", "saluta"];   // niente "sbircia": la cassa che compare e sparisce.filter(n => n !== act.last);
     startAct(opts[Math.floor(Math.random() * opts.length)], now);
   }
 
