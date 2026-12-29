@@ -1,0 +1,52 @@
+# Missione estero
+
+Demo giocabile di un trivia per consulenti: con Bussola, l'assistente AI, aiuti Officine Valmora a entrare in un mercato estero. Circa 12 minuti, 5 scene, 9 domande di stile e 5 prove con l'AI.
+
+Demo didattica, casi e dati inventati.
+
+**Gioca online:** https://alexdomeniconi.github.io/missione-estero/ (versione 3D) · [versione pixel art](https://alexdomeniconi.github.io/missione-estero/missione-estero-condivisibile.html)
+
+## Avviare la versione 3D
+
+La versione 3D ha bisogno di un server locale, perché il browser non carica i moduli JavaScript da un file aperto con doppio clic.
+
+Su Windows, senza installare nulla:
+
+```
+powershell -ExecutionPolicy Bypass -File avvia.ps1
+```
+
+Si apre il browser su http://localhost:8000. Per fermare il server: Ctrl+C. Se la porta è occupata: `avvia.ps1 -Porta 8080`.
+
+In alternativa va bene qualunque server statico avviato dalla cartella, per esempio `python -m http.server 8000` o `npx serve`.
+
+Se il 3D non parte (WebGL assente o computer lento), resta la versione pixel art. Per vederla apposta: `http://localhost:8000/?3d=0`.
+
+## Versione da mandare al gruppo
+
+`missione-estero-condivisibile.html` è un solo file in pixel art, con font e script incorporati. Si apre con un doppio clic e non contatta nessun server.
+
+## Dove cambiare le domande
+
+Tutti i testi sono in `js/dati.js`: scene, domande di stile, prove con l'AI, profili, semaforo dei dati. Il motore (`js/motore.js`) e i calcoli (`js/calcolo.js`) non vanno toccati.
+
+Dopo una modifica, rigenera il file unico:
+
+```
+powershell -ExecutionPolicy Bypass -File crea-condivisibile.ps1
+```
+
+## Struttura
+
+- `index.html`: la pagina (versione 3D).
+- `js/dati.js`: contenuti. `js/calcolo.js`: punteggi di stile e fiducia. `js/motore.js`: schermate e Bussola in pixel art. `js/trivia-3d.js`: solo grafica 3D.
+- `css/`: stili. `fonts/` e `vendor/three/`: font e three.js in locale.
+- `verifica/test.mjs`: controlla le 8 combinazioni (profilo, vicino, opposto) e i casi della fiducia. Serve Node.js: `node verifica/test.mjs`.
+
+## Privacy
+
+Le risposte restano in memoria nel browser: niente server, analytics, cookie o localStorage. Se ricarichi, si ricomincia.
+
+Ispirato ai brain style di Six Seconds visti a lezione. Non è il test ufficiale e non è validato. Non va usato per valutare, selezionare o assegnare ruoli.
+
+Base tecnica: il progetto Roncucci di Alex Domeniconi.
