@@ -39,8 +39,8 @@ powershell -ExecutionPolicy Bypass -File crea-condivisibile.ps1
 ## Struttura
 
 - `index.html`: la pagina (versione 3D).
-- `js/dati.js`: contenuti. `js/calcolo.js`: punteggi di stile e fiducia. `js/motore.js`: schermate e Bussola in pixel art. `js/trivia-3d.js`: solo grafica 3D.
-- `css/`: stili. `fonts/` e `vendor/three/`: font e three.js in locale.
+- `js/dati.js`: contenuti. `js/calcolo.js`: punteggi di stile e fiducia. `js/motore.js`: schermate, Bussola e il porto in pixel art. `js/trivia-3d.js`: solo grafica 3D (Bussola e il porto al tramonto).
+- `css/`: stili. `fonts/` e `vendor/three/`: font (Fredoka e Figtree) e three.js in locale.
 - `verifica/test.mjs`: controlla le 8 combinazioni (profilo, vicino, opposto) e i casi della fiducia. Serve Node.js: `node verifica/test.mjs`.
 
 ## Privacy

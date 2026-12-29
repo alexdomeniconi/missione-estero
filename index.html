@@ -14,7 +14,7 @@ img{max-width:100%}
 </style>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/trivia.css">
-<!-- Grafica 3D (solo grafica): Bussola e l'ufficio con three.js, in locale. Se non parte resta la pixel art. Per confrontare: aggiungere ?3d=0 all'indirizzo. -->
+<!-- Grafica 3D (solo grafica): Bussola e il porto con three.js, in locale. Se non parte resta la pixel art. Per confrontare: aggiungere ?3d=0 all'indirizzo. -->
 <link rel="stylesheet" href="css/trivia-3d.css">
 <script>if (!/[?&]3d=0\b/.test(location.search)) { document.documentElement.classList.add("t3d-wait"); setTimeout(function () { document.documentElement.classList.remove("t3d-wait"); }, 4000); }</script>
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
@@ -36,7 +36,7 @@ img{max-width:100%}
   <div class="actor-stage" id="stage">
     <div class="say" id="bubble" aria-live="polite">Ciao! Sono Bussola.</div>
     <svg class="px-svg actor" id="actor" viewBox="0 0 60 24" role="button" tabindex="0" aria-label="Bussola, l'assistente AI: toccala">
-      <g class="ledge"><rect x="-40" y="22.6" width="140" height="1.2" class="o-desk"/><rect x="-40" y="23.8" width="140" height="0.6" class="o-leg"/></g>
+      <g class="ledge"><rect x="-40" y="22.6" width="140" height="1.2" class="s-dock"/><rect x="-40" y="23.8" width="140" height="0.6" class="s-dock2"/></g>
       <g id="propG"></g>
       <g id="walker">
         <rect x="18.5" y="22.2" width="11" height="1" class="c-sh"/>

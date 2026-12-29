@@ -23,57 +23,64 @@ const poloNome = (asse, polo) => ASSI[asse].poli[polo];
 
 /* ---- Bussola, in pixel art ---- */
 function px(x,y,w,h,c){ return `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="px-${c}"/>`; }
-/* Espressioni: idle, happy, cheer, wave, think, wow, proud, worried, sad, angry, scared, doubt, sleepy */
+/* Bussola: una bussola tonda con quadrante, ago rosso sulla testa e sciarpa da viaggio.
+   Espressioni: idle, happy, cheer, wave, think, wow, proud, worried, sad, angry, scared, doubt, sleepy */
 function bussolaBody(expr = "idle"){
-  let s = px(8,1,1,2,"d") + `<g class="spark">${px(7.5,-0.4,2,1.4,"s")}</g>`;
-  // corpo
-  s += px(3,3,10,8,"b") + px(2,4,12,6,"b") + px(3,4,1,2,"l") + px(4,3.4,2,0.6,"l") + px(13,4,1,4,"d");
-  // giacca da consulente, camicia, bottoni, papillon
-  s += px(2,8,12,2,"k") + px(3,10,10,1,"k");
-  s += px(6.6,8,2.8,0.8,"w") + px(7,8.8,2,2.2,"w");
-  s += px(7.75,9.3,0.5,0.5,"k") + px(7.75,10.2,0.5,0.5,"k");
-  s += px(5.9,7.6,1.6,1.2,"r") + px(8.5,7.6,1.6,1.2,"r") + px(7.4,7.8,1.2,0.8,"rd");
-  [4.2,10.4].forEach(x => s += px(x,11,1.4,1.6,"k"));
-  const armL = { down: px(1,8,1,1.4,"k") + px(1,9.4,1,0.7,"b"), up: px(1,6,1,2,"k") + px(0,4.4,1,1.7,"k") + px(0,3.7,1,0.8,"b"),
-                 chin: px(1,7,1,1.6,"k") + px(1.7,6.2,1,0.9,"b") };
-  const armR = { down: px(14,8,1,1.4,"k") + px(14,9.4,1,0.7,"b"), up: px(14,6,1,2,"k") + px(15,4.4,1,1.7,"k") + px(15,3.7,1,0.8,"b"),
-                 chin: px(14,7,1,1.6,"k") + px(13.3,6.2,1,0.9,"b") };
+  // ago della bussola sulla testa
+  let s = `<g class="needle">${px(7.8,-2,0.4,0.6,"nr") + px(7.55,-1.5,0.9,1.4,"nr") + px(7.55,-0.1,0.9,0.5,"nw")}</g>` + px(7.3,0.2,1.4,0.8,"g");
+  // cassa tonda
+  s += px(5,0.8,6,1,"c") + px(3.5,1.6,9,1,"c") + px(2.2,2.5,11.6,6.8,"c") + px(3.5,9.2,9,1,"c") + px(5,10.1,6,0.8,"cd");
+  s += px(12.8,3,1,5.8,"cd") + px(11.6,9.2,0.9,1,"cd") + px(3.2,3,0.8,1.8,"cl") + px(4.4,1.8,1.6,0.6,"cl");
+  // anello dorato e quadrante
+  s += px(5.2,1.3,5.6,1.2,"g") + px(3.6,2.2,8.8,6.4,"g") + px(5.2,8.4,5.6,1,"g");
+  s += px(5.6,1.8,4.8,0.9,"f") + px(4,2.6,8,5.7,"f") + px(5.6,8.2,4.8,0.7,"f");
+  s += px(7.7,1.95,0.6,0.55,"tk") + px(7.7,8.3,0.6,0.5,"tk");
+  // sciarpa da viaggio
+  s += px(3.4,9.1,9.2,1.3,"s") + px(9.8,8.8,1.7,1.9,"sd") + px(10.5,10.6,1.2,1.6,"s") + px(11,12,1.1,0.6,"sd");
+  // gambe e scarponcini
+  s += px(5,10.8,1.4,1.1,"cd") + px(9.6,10.8,1.4,1.1,"cd") + px(4.6,11.8,2.1,0.8,"bt") + px(9.3,11.8,2.1,0.8,"bt");
+  // braccia (guanti bianchi)
+  const armL = { down: px(1.2,5.6,1,2.6,"cd") + px(0.9,8.1,1.4,1,"w"), up: px(1.2,4,1,2,"cd") + px(0.4,2.4,1,1.8,"cd") + px(0.1,1.4,1.4,1.1,"w"),
+                 chin: px(2.2,6.4,1,1.6,"cd") + px(3.2,6.2,1.2,1,"w") };
+  const armR = { down: px(13.8,5.6,1,2.6,"cd") + px(13.7,8.1,1.4,1,"w"), up: px(13.8,4,1,2,"cd") + px(14.6,2.4,1,1.8,"cd") + px(14.5,1.4,1.4,1.1,"w"),
+                 chin: px(12.8,6.4,1,1.6,"cd") + px(11.6,6.2,1.2,1,"w") };
   const L = (expr === "cheer" || expr === "scared") ? "up" : expr === "worried" ? "chin" : "down";
   const R = (expr === "cheer" || expr === "wave" || expr === "proud" || expr === "scared") ? "up" : (expr === "think" || expr === "worried") ? "chin" : "down";
   s += armL[L] + armR[R];
   // occhi
+  const EX = [5.2, 9.4];
   if (["happy","cheer","wave","proud"].includes(expr)){
-    [3.6,9.6].forEach(x => s += px(x,5.1,0.8,0.8,"e") + px(x+0.7,4.4,0.8,0.8,"e") + px(x+1.4,5.1,0.8,0.8,"e"));
+    EX.forEach(x => s += px(x-0.1,4.4,0.6,0.6,"e") + px(x+0.4,3.8,0.6,0.6,"e") + px(x+0.9,4.4,0.6,0.6,"e"));
   } else if (expr === "sleepy"){
-    [4,10].forEach(x => s += px(x,5.3,2,0.5,"e"));
+    EX.forEach(x => s += px(x-0.1,4.4,1.6,0.5,"e"));
   } else {
-    const dx = expr === "think" ? 0.5 : 0;
-    const dy = expr === "think" ? -0.4 : expr === "sad" ? 0.4 : expr === "angry" ? 0.5 : 0;
+    const dx = expr === "think" ? 0.4 : 0;
+    const dy = expr === "think" ? -0.3 : expr === "sad" ? 0.3 : expr === "angry" ? 0.4 : 0;
     const big = (expr === "wow" || expr === "scared") ? 0.4 : 0;
-    const h = expr === "angry" ? 1.5 : 2 + big;
+    const h = expr === "angry" ? 1.3 : 1.8 + big;
     let e = "";
-    [4,10].forEach(x => e += px(x+dx-big/2,4.2+dy-big/2,2+big,h,"e") + px(x+dx+0.3-big/2,4.5+dy-big/2,0.7,0.7,"w"));
+    EX.forEach(x => e += px(x+dx-big/2,3.6+dy-big/2,1.4+big,h,"e") + px(x+dx+0.2-big/2,3.85+dy-big/2,0.5,0.5,"w"));
     s += `<g class="eyes">${e}</g>`;
   }
   // sopracciglia
-  if (expr === "worried" || expr === "sad") s += px(4,3.8,1,0.5,"e") + px(5,3.4,1,0.5,"e") + px(10,3.4,1,0.5,"e") + px(11,3.8,1,0.5,"e");
-  else if (expr === "angry") s += px(4,3.4,1,0.5,"e") + px(5,3.9,1,0.5,"e") + px(10,3.9,1,0.5,"e") + px(11,3.4,1,0.5,"e");
-  else if (expr === "doubt") s += px(4,3.7,2,0.5,"e") + px(10,3.1,2,0.5,"e");
-  else if (expr === "scared") s += px(3.8,3.1,2.2,0.5,"e") + px(10,3.1,2.2,0.5,"e");
+  if (expr === "worried" || expr === "sad") s += px(5.1,3.2,0.8,0.4,"e") + px(5.9,2.8,0.8,0.4,"e") + px(9.3,2.8,0.8,0.4,"e") + px(10.1,3.2,0.8,0.4,"e");
+  else if (expr === "angry") s += px(5.1,2.8,0.8,0.4,"e") + px(5.9,3.2,0.8,0.4,"e") + px(9.3,3.2,0.8,0.4,"e") + px(10.1,2.8,0.8,0.4,"e");
+  else if (expr === "doubt") s += px(5.1,3,1.6,0.4,"e") + px(9.3,2.6,1.6,0.4,"e");
+  else if (expr === "scared") s += px(5,2.7,1.8,0.4,"e") + px(9.2,2.7,1.8,0.4,"e");
   // guance
-  s += px(2.6,6.3,1.6,0.8,"p") + px(11.8,6.3,1.6,0.8,"p");
-  if (expr === "angry") s += px(2.6,6.3,1.6,0.8,"a") + px(11.8,6.3,1.6,0.8,"a");
-  if (expr === "sad") s += px(4.6,6.5,0.6,1.1,"t");
+  s += px(4.2,5.8,1,0.6,"p") + px(10.8,5.8,1,0.6,"p");
+  if (expr === "angry") s += px(4.2,5.8,1,0.6,"a") + px(10.8,5.8,1,0.6,"a");
+  if (expr === "sad") s += px(5.6,5.6,0.5,1,"t");
   // bocca
-  if (expr === "wow") s += px(7.3,6.1,1.4,1.2,"e");
-  else if (expr === "scared") s += px(7.5,6.1,1,1,"e");
-  else if (expr === "think" || expr === "doubt") s += px(7.4,6.5,1.8,0.5,"e");
-  else if (expr === "angry") s += px(6.8,6.4,2.4,0.6,"e");
-  else if (expr === "sad") s += px(6.6,6.7,0.7,0.6,"e") + px(7.3,6.1,1.4,0.6,"e") + px(8.7,6.7,0.7,0.6,"e");
-  else if (expr === "worried") s += px(6.6,6.5,0.7,0.5,"e") + px(7.3,6.2,0.7,0.5,"e") + px(8,6.5,0.7,0.5,"e") + px(8.7,6.2,0.7,0.5,"e");
-  else if (expr === "proud") s += px(6.6,6,2.8,0.7,"e") + px(7.2,6.7,1.6,0.5,"r");
-  else if (expr === "sleepy") s += px(7.5,6.4,1,0.6,"e");
-  else s += px(6.6,6.1,0.7,0.6,"e") + px(7.3,6.6,1.4,0.6,"e") + px(8.7,6.1,0.7,0.6,"e");
+  if (expr === "wow") s += px(7.4,6.1,1.2,1.1,"e");
+  else if (expr === "scared") s += px(7.5,6.2,1,0.9,"e");
+  else if (expr === "think" || expr === "doubt") s += px(7.3,6.5,1.6,0.45,"e");
+  else if (expr === "angry") s += px(6.9,6.5,2.2,0.5,"e");
+  else if (expr === "sad") s += px(6.8,6.8,0.6,0.5,"e") + px(7.4,6.3,1.2,0.5,"e") + px(8.6,6.8,0.6,0.5,"e");
+  else if (expr === "worried") s += px(6.8,6.5,0.6,0.45,"e") + px(7.4,6.2,0.6,0.45,"e") + px(8,6.5,0.6,0.45,"e") + px(8.6,6.2,0.6,0.45,"e");
+  else if (expr === "proud") s += px(6.8,6,2.4,0.6,"e") + px(7.3,6.6,1.4,0.5,"r");
+  else if (expr === "sleepy") s += px(7.6,6.4,0.8,0.6,"e");
+  else s += px(6.8,6.1,0.6,0.5,"e") + px(7.4,6.6,1.2,0.5,"e") + px(8.6,6.1,0.6,0.5,"e");
   return s;
 }
 
@@ -153,45 +160,55 @@ function armIdle(){
 }
 ["pointerdown","keydown"].forEach(ev => addEventListener(ev, armIdle, { capture:true }));
 
-/* ---- Ufficio in pixel art, sfondo di tutta la pagina ---- */
-function oo(x,y,w,h,c,cls = ""){ return `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="o-${c} ${cls}"/>`; }
-function officeSVG(){
-  let s = oo(0,0,160,62,"wall");
-  for (let x = 2; x < 160; x += 8) s += oo(x,4,3,52,"wall2");
-  s += oo(0,0,160,4,"ceil");
-  const win = (x) => {
-    let w = oo(x,10,40,30,"frame") + oo(x+2,12,36,26,"sky");
-    w += `<g class="cloud">${oo(x+6,15,8,2,"cloud") + oo(x+8,14,4,1,"cloud")}</g><g class="cloud slow">${oo(x+22,18,9,2,"cloud") + oo(x+24,17,5,1,"cloud")}</g>`;
-    [[2,26,6,12,"b1"],[8,22,7,16,"b2"],[15,28,5,10,"b3"],[20,20,6,18,"b1"],[26,25,7,13,"b2"],[33,23,5,15,"b3"]].forEach(([dx,y,bw,bh,c]) => {
-      w += oo(x+dx,y,bw,bh,c);
-      for (let yy = y + 2; yy < 37; yy += 3) for (let xx = x + dx + 1; xx < x + dx + bw - 1; xx += 2) if ((xx + yy) % 3) w += oo(xx,yy,1,1,"lit");
-    });
-    w += oo(x+19,12,2,26,"frame") + oo(x+2,24,36,1.5,"frame") + oo(x-1,40,42,2,"sill");
-    return w;
-  };
-  s += win(10) + win(110);
-  s += oo(58,10,44,26,"wbb") + oo(59,11,42,24,"wb");
-  [[63,28,3,4],[68,25,3,7],[73,22,3,10],[78,18,3,14]].forEach(([x,y,w,h]) => s += oo(x,y,w,h,"bar"));
-  s += oo(62,32,20,0.6,"ink");
-  s += oo(86,14,6,6,"n1") + oo(93,15,6,6,"n2") + oo(88,23,6,6,"n3") + oo(95,24,5,5,"n1");
-  s += oo(60,36,40,1.5,"wbb");
-  s += oo(76,5,8,4,"clock") + oo(79.6,5.6,0.8,2,"ink") + oo(80,7,2.2,0.7,"ink");
-  [30,130].forEach(x => s += oo(x-6,4,12,2,"lampb") + oo(x-4,6,8,1,"lamp","glow"));
-  s += oo(0,55,160,1,"wain2") + oo(0,56,160,6,"wain");
-  s += oo(0,62,160,28,"floor");
-  [66,71,77,84].forEach((y,i) => { s += oo(0,y,160,0.6,"floor2"); for (let x = (i % 2) * 10; x < 160; x += 20) s += oo(x,y - (i ? 5 : 4),0.6,i ? 5 : 4,"floor2"); });
-  s += oo(52,70,56,12,"rug") + oo(54,72,52,8,"rug2");
-  s += oo(14,40,14,9,"mon") + oo(15,41,12,7,"screen","glow") + oo(16,42,6,0.8,"ink") + oo(16,44,8,0.8,"ink") + oo(20,49,2,1,"mon");
-  s += oo(6,50,34,3,"desk") + oo(8,53,2,9,"leg") + oo(36,53,2,9,"leg") + oo(30,47,4,3,"mug");
-  s += oo(42,48,8,3,"chair") + oo(44,44,4,4,"chair") + oo(45.4,51,1.2,8,"leg") + oo(43,59,6,1,"leg");
-  s += oo(50,52,7,6,"pot") + oo(51,44,2,8,"leaf") + oo(53,41,2,11,"leaf2") + oo(55,45,2,7,"leaf") + oo(49,47,2,3,"leaf2") + oo(57,48,2,3,"leaf2");
-  s += oo(120,50,34,3,"desk") + oo(122,53,2,9,"leg") + oo(150,53,2,9,"leg");
-  s += oo(128,44,12,6,"mon") + oo(129,45,10,4,"screen","glow") + oo(126,50,16,0.8,"mon");
-  s += oo(144,44,2,6,"bk1") + oo(146,45,2,5,"bk2") + oo(148,43,2,7,"bk3");
-  s += oo(103,44,7,14,"cool") + oo(104,38,5,6,"water") + oo(105,48,1,2,"ink");
+/* ---- Il porto al tramonto, in pixel art: sfondo di tutta la pagina ---- */
+function oo(x,y,w,h,c,cls = ""){ return `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="s-${c} ${cls}"/>`; }
+function portoSVG(){
+  // cielo a bande
+  let s = [["sk1",0,12],["sk2",12,10],["sk3",22,10],["sk4",32,9],["sk5",41,6],["sk6",47,6]].map(([c,y,h]) => oo(0,y,160,h,c)).join("");
+  [[8,4],[26,8],[44,3],[70,6],[92,2],[140,5],[154,9],[118,3]].forEach(([x,y],i) => s += oo(x,y,0.7,0.7,"st",`tw d${i % 3}`));
+  // sole che tramonta, nuvole, gabbiani, aereo
+  s += oo(101,37,20,16,"sunh") + oo(106,40,10,1,"sun") + oo(104,41,14,2,"sun") + oo(103,43,16,9,"sun");
+  s += `<g class="drift">${oo(18,18,20,1.4,"cl") + oo(23,16.8,9,1.2,"cl") + oo(124,24,24,1.4,"cl") + oo(130,22.8,10,1.2,"cl")}</g>`;
+  s += `<g class="drift slow">${oo(60,28,16,1.2,"cl2") + oo(84,14,12,1,"cl2")}</g>`;
+  const gull = (x,y) => oo(x,y,1.2,0.5,"gull") + oo(x+1.1,y+0.5,0.8,0.5,"gull") + oo(x+1.8,y,1.2,0.5,"gull");
+  s += `<g class="gulls">${gull(40,26) + gull(47,23) + gull(96,30)}</g>`;
+  s += `<g class="plane">${oo(0,0,7,1.3,"plane") + oo(2.5,-1.6,1.6,4.5,"plane") + oo(0,-1,1,1.2,"plane") + oo(-14,0.4,13,0.4,"trail")}</g>`;
+  // costa lontana con la città
+  s += oo(0,46,44,6,"hl") + oo(6,43.5,22,3,"hl") + oo(128,45,32,7,"hl");
+  [[132,40,4,6],[137,37,3,9],[141,41,5,5],[147,38,3,8],[151,42,4,4]].forEach(([x,y,w,h]) => { s += oo(x,y,w,h,"hl2"); for (let yy = y + 1; yy < y + h - 0.5; yy += 2) s += oo(x + 1,yy,0.6,0.6,"lit","tw d1"); });
+  // mare con il riflesso del sole
+  s += oo(0,52,160,22,"sea") + oo(0,58,160,7,"sea2") + oo(0,65,160,9,"sea3");
+  s += `<g class="tw">${oo(106,53,10,0.8,"ref") + oo(104,55.5,14,0.8,"ref") + oo(107,58,8,0.8,"ref") + oo(105,61,12,0.8,"ref")}</g>`;
+  [[30,55],[52,63],[88,57],[124,67],[70,70],[12,60],[146,62]].forEach(([x,y],i) => s += oo(x,y,3,0.6,"wv",`tw d${i % 3}`));
+  // faro sullo scoglio, con il fascio di luce
+  s += `<g class="beam">${oo(20,33.6,34,2.2,"beam") + oo(20,34.2,52,1,"beam")}</g>`;
+  s += oo(3,66,26,8,"rock") + oo(7,62.5,18,3.5,"rock") + oo(5,64,4,2,"rock2") + oo(20,63,5,2,"rock2");
+  s += oo(12,40,8,4,"lhw") + oo(12,44,8,4,"lhr") + oo(11.5,48,9,5,"lhw") + oo(11,53,10,5,"lhr") + oo(10.5,58,11,4.5,"lhw");
+  s += oo(10.5,38.5,11,1.5,"dk") + oo(13,33,6,5.5,"lamp","glow") + oo(12.5,31.5,7,1.5,"lhr") + oo(14.5,30,3,1.5,"lhr") + oo(15.5,48.5,1.6,2.5,"dk");
+  // nave portacontainer
+  const K = ["k1","k2","k3","k4","k2","k1","k4","k3"];
+  let ship = oo(58,38,4,5,"hull") + oo(66,41,9,15,"brw") + oo(67,43,7,1.5,"win") + oo(67,46,7,1.5,"win") + oo(65,40,11,1.2,"dk");
+  for (let i = 0; i < 6; i++) ship += oo(76 + i * 6.2,51,6,4.6,K[i]) + oo(76 + i * 6.2,51,0.5,4.6,"kd");
+  for (let i = 0; i < 4; i++) ship += oo(79 + i * 6.2,46.4,6,4.6,K[i + 3]) + oo(79 + i * 6.2,46.4,0.5,4.6,"kd");
+  ship += oo(56,55.6,60,5,"hull") + oo(114,53.6,5,7,"hull") + oo(58,60.6,54,1.8,"hull2") + oo(56,55.6,63,1,"hullw");
+  s += `<g class="smoke">${oo(59,33,3,2,"smk") + oo(57,29,4,2.5,"smk")}</g><g class="ship">${ship}</g>`;
+  // banchina con le gru
+  s += oo(120,57,40,17,"quay") + oo(120,57,40,1.2,"quay2");
+  s += oo(128,30,2,27,"crane") + oo(141,30,2,27,"crane") + oo(116,28,36,2.5,"crane") + oo(132,30.5,6,3.5,"crane2") + oo(148,24,1.6,4,"crane");
+  s += `<g class="sway">${oo(121.6,30.5,0.5,13,"dk") + oo(118.8,43.5,6,4.4,"k3") + oo(118.8,43.5,0.5,4.4,"kd")}</g>`;
+  s += oo(146,49,10,4,"k1") + oo(146,45,10,4,"k4") + oo(134,53,10,4,"k2") + oo(150,41,6,4,"k3");
+  // molo in primo piano
+  s += oo(0,74,160,16,"dock");
+  [78,82.5,87].forEach(y => s += oo(0,y,160,0.6,"dock2"));
+  for (let x = 4; x < 160; x += 18) s += oo(x,74.6,0.6,3.4,"dock2") + oo(x + 9,79,0.6,3.5,"dock2");
+  [6,40,74,108,142].forEach(x => s += oo(x,70,3.4,5,"post") + oo(x - 0.3,69.4,4,1,"post2"));
+  s += oo(97,71.5,4,3,"dk") + oo(96.4,71,5.2,1,"dk");
+  s += oo(128,66,11,8,"crate") + oo(128,66,11,1,"crate2") + oo(128,69.6,11,0.8,"crate2") + oo(133.1,66,0.8,8,"crate2");
+  s += oo(140,70,7,4,"crate") + oo(140,70,7,0.8,"crate2");
+  s += oo(34,68.5,11,6,"suit") + oo(34,70.5,11,0.8,"suit2") + oo(37.5,67,4,1.5,"suit2") + oo(36,69,1,5,"suit2") + oo(42,69,1,5,"suit2");
   return `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMax slice">${s}</svg>`;
 }
-$("office").innerHTML = officeSVG();
+$("office").innerHTML = portoSVG();
 (() => {
   const mq = matchMedia("(orientation: portrait)");
   const fit = () => $("office").querySelector("svg").setAttribute("preserveAspectRatio", mq.matches ? "xMinYMax slice" : "xMidYMax slice");

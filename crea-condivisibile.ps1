@@ -9,7 +9,7 @@ function Leggi($rel){ [IO.File]::ReadAllText((Join-Path $dir $rel), $utf8) }
 
 # Font come data URI
 $fonts = Leggi "css/fonts.css"
-foreach ($f in @("baloo2-latin.woff2", "nunito-latin.woff2")) {
+foreach ($f in @("fredoka-latin.woff2", "figtree-latin.woff2")) {
   $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $dir "fonts/$f")))
   $fonts = $fonts.Replace("url(../fonts/$f)", "url(data:font/woff2;base64,$b64)")
 }

@@ -1,6 +1,6 @@
 /* =====================================================================
    TRIVIA IN 3D (solo grafica): le tele di js/trivia-3d.js prendono il
-   posto della pixel art di Bussola e dell'ufficio. L'SVG di Bussola resta al
+   posto della pixel art di Bussola e del porto. L'SVG di Bussola resta al
    suo posto, invisibile ma cliccabile. Se il 3D non parte, si vede la
    pixel art come prima.
    ===================================================================== */
@@ -10,6 +10,7 @@ canvas.t3d-bussola{z-index:0}
 html.t3d canvas.t3d-office, html.t3d canvas.t3d-bussola{opacity:1}
 /* mentre il 3D si carica (al massimo 4 secondi) e quando è attivo, la pixel art non si vede */
 html.t3d-wait #office > svg, html.t3d #office > svg{visibility:hidden}
+html.t3d #office > svg{display:none}   /* le animazioni CSS del porto in pixel art non lavorano mentre si vede il 3D */
 html.t3d-wait #actor > *, html.t3d #actor > *{visibility:hidden}
 /* il fumetto resta sopra Bussola */
 html.t3d .say{z-index:2}

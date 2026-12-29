@@ -1,15 +1,13 @@
-/* Missione estero. Stile grafico ripreso dal progetto di base (vedi i crediti in "Come funziona"): colonna unica "da telefono", mascotte che cammina nella fascia sopra la carta, ufficio in pixel art. Tema unico voluto (mondo di gioco). */
+/* Missione estero. Veste grafica "porto al tramonto": colonna unica da telefono, Bussola che cammina sulla trave del molo, porto in pixel art (o in 3D) come sfondo, carte come cartoline di posta aerea. */
 :root{
-  --sky-hi:#3D7BFF; --sky-lo:#1C3DB0; --ray:rgba(255,255,255,.07);
-  --card:#FFFFFF; --card-2:#EEF2FF; --ink:#1B1F3B; --ink-2:#565C84; --line:#D5DCF5;
-  --percezione:#FF9F1C; --percezione-d:#C97500;
-  --valutazione:#1FB876; --valutazione-d:#118553;
-  --azione:#D9488F; --azione-d:#A42C68;
-  --gold:#FFD23F; --gold-d:#C99A00;
-  --m-body:#FFF1DC; --m-dark:#E2C49C; --m-light:#FFFFFF; --m-eye:#2A1A14; --m-white:#FFFFFF; --m-blush:#FF8FA3; --m-spark:#FFD23F;
-  --m-suit:#1E2030; --m-bow:#E8364F; --m-bow-d:#A81E33;
-  --f-display:"Baloo 2","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;
-  --f-body:"Nunito","Segoe UI",system-ui,sans-serif;
+  --sky-hi:#F26B4F; --sky-lo:#2A2446; --ray:rgba(255,255,255,.07);
+  --card:#FFF9F1; --card-2:#F8EADB; --ink:#2A1F33; --ink-2:#6B5A6E; --line:#E6D3C1;
+  --percezione:#23857F; --percezione-d:#165955;
+  --valutazione:#C9502F; --valutazione-d:#8E3520;
+  --azione:#7350BD; --azione-d:#4E3290;
+  --gold:#FFC857; --gold-d:#D99A2B;
+  --f-display:"Fredoka","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Figtree","Segoe UI",system-ui,sans-serif;
   color-scheme:light;
 }
 html,body{height:100%}
@@ -58,11 +56,12 @@ body{
 @keyframes walk{0%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-6px) rotate(5deg)}}
 @keyframes hop{30%{transform:translateY(-18px) scale(1.05,.95)}60%{transform:translateY(0) scale(1.08,.92)}80%{transform:translateY(-4px)}}
 @keyframes spin{50%{transform:translateY(-16px) rotate(180deg)}100%{transform:rotate(360deg)}}
-.px-b{fill:var(--m-body)} .px-d{fill:var(--m-dark)} .px-l{fill:var(--m-light)} .px-e{fill:var(--m-eye)} .px-w{fill:var(--m-white)} .px-p{fill:var(--m-blush); opacity:.8} .px-s{fill:var(--m-spark)}
-.px-fz{fill:#C8102E} .px-fzd{fill:#8E0B20}
-.px-k{fill:var(--m-suit)} .px-r{fill:var(--m-bow)} .px-rd{fill:var(--m-bow-d)}
-.spark{animation:spark 1.6s steps(2) infinite}
-@keyframes spark{50%{opacity:.35}}
+/* Bussola in pixel art: cassa verde petrolio, anello d'ottone, quadrante crema, ago rosso, sciarpa corallo */
+.px-nr{fill:#E5383B} .px-nw{fill:#F4F1EA} .px-g{fill:#D9A441} .px-c{fill:#2F7F86} .px-cd{fill:#1F5C62} .px-cl{fill:#6FC2BC}
+.px-f{fill:#FFF6E0} .px-tk{fill:#B98E4E} .px-s{fill:#F26B4F} .px-sd{fill:#C94A33} .px-bt{fill:#6B3F22}
+.px-e{fill:#20160F} .px-w{fill:#FFFFFF} .px-p{fill:#FF9A8A; opacity:.85} .px-r{fill:#F26B4F}
+.needle{animation:needle 3.2s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 100%}
+@keyframes needle{0%,100%{transform:rotate(-6deg)} 50%{transform:rotate(6deg)}}
 .eyes{transform-box:fill-box; transform-origin:center; animation:blink 4.5s infinite}
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 .bubble{position:absolute; bottom:28px; left:100px; right:0; background:var(--card); border-radius:18px 18px 18px 4px; padding:10px 14px; font-weight:700; font-size:.95rem; line-height:1.35; box-shadow:0 4px 0 rgba(0,0,0,.15); transition:left 1s cubic-bezier(.55,0,.3,1), right 1s cubic-bezier(.55,0,.3,1)}
@@ -241,13 +240,13 @@ h1{font-size:2.5rem} h2{font-size:1.8rem} h3{font-size:1.3rem}
 @media (min-width: 900px) and (orientation: landscape){ .px-box .px-screen{max-width:440px} }
 .answers[aria-disabled="true"] .ans:not(.picked){opacity:.4}
 /* ===== Schermo 8 bit ===== */
-.px-screen{position:relative; background:#0E1433; border-radius:18px; overflow:hidden; border:4px solid #0A0E24; box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.px-screen{position:relative; background:#2A2446; border-radius:18px; overflow:hidden; border:4px solid #17132B; box-shadow:0 6px 0 rgba(0,0,0,.2)}
 .px-screen::after{content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(rgba(0,0,0,.18) 0 2px, transparent 2px 4px)}
 .px-svg{display:block; width:100%; height:auto; shape-rendering:crispEdges}
 .px-cap{margin:0; position:absolute; left:0; right:0; bottom:6%; text-align:center; font-family:"Press Start 2P",ui-monospace,monospace; font-size:clamp(12px, 3.4vw, 19px); line-height:1.4; text-transform:uppercase; color:var(--c); text-shadow:3px 3px 0 #000; padding:0 12px}
 .px-cap span{display:inline-block; animation:capIn .5s steps(5) both}
 @keyframes capIn{from{transform:scale(.4); opacity:0}}
-.c-bg{fill:#0E1433} .c-fl{fill:#1F2A66} .c-fl2{fill:#2B3A88} .c-dk{fill:#1B1F3B} .c-cy{fill:#4DE1FF} .c-wh{fill:#FFFFFF} .c-wh2{fill:#DDE3FF}
+.c-bg{fill:#2A2446} .c-fl{fill:#45305A} .c-fl2{fill:#5E3E6E} .c-dk{fill:#2A1F33} .c-cy{fill:#4DE1FF} .c-wh{fill:#FFFFFF} .c-wh2{fill:#DDE3FF}
 .c-gr{fill:#8A93B8} .c-gd{fill:#FFD23F} .c-gd2{fill:#E0A800} .c-gn{fill:#3BE37F} .c-gn2{fill:#22A85A} .c-rd{fill:#FF4D5E} .c-bl{fill:#5AB8FF} .c-gy{fill:#9AA3C7} .c-br{fill:#B0703A}
 .px-a{fill:#FF4D5E; opacity:.6} .px-t{fill:#5AB8FF}
 .px-svg g{transform-box:fill-box; transform-origin:50% 100%}
@@ -297,21 +296,34 @@ h1{font-size:2.5rem} h2{font-size:1.8rem} h3{font-size:1.3rem}
   .card{padding:30px 32px}
 }
 
-/* ===== Ufficio come sfondo, Bussola nella scena, pannello che scorre ===== */
-body{background:#3A4A7A; background-image:none}
+/* ===== Porto come sfondo, Bussola sulla trave del molo, pannello che scorre ===== */
+body{background:#2A2446; background-image:none}
 .office{position:fixed; inset:0; z-index:0; pointer-events:none}
 .office svg{width:100%; height:100%; display:block; shape-rendering:crispEdges}
-.o-wall{fill:#3A4A7A} .o-wall2{fill:#36456F} .o-ceil{fill:#2A3560} .o-frame{fill:#1F2748} .o-sky{fill:#9ED8FF} .o-cloud{fill:#FFFFFF}
-.o-b1{fill:#5B6CA8} .o-b2{fill:#4A5A94} .o-b3{fill:#6C7DB8} .o-lit{fill:#FFE27A} .o-sill{fill:#CBD3F0}
-.o-wbb{fill:#9AA3C7} .o-wb{fill:#F4F6FF} .o-bar{fill:#1FB876} .o-ink{fill:#1B1F3B} .o-n1{fill:#FFD23F} .o-n2{fill:#FF8FB3} .o-n3{fill:#7CF0B0}
-.o-clock{fill:#FFFFFF} .o-lampb{fill:#1F2748} .o-lamp{fill:#FFE9A8}
-.o-wain{fill:#2B3763} .o-wain2{fill:#5463A0} .o-floor{fill:#6B4E3A} .o-floor2{fill:#5A4030} .o-rug{fill:#4B3F7A} .o-rug2{fill:#5A4D8E}
-.o-mon{fill:#1B1F3B} .o-screen{fill:#4DE1FF} .o-desk{fill:#9A6A44} .o-leg{fill:#6E4A2E} .o-mug{fill:#FF4D5E} .o-chair{fill:#2E3550}
-.o-pot{fill:#C0603A} .o-leaf{fill:#3BE37F} .o-leaf2{fill:#22A85A} .o-bk1{fill:#FF9F1C} .o-bk2{fill:#D9488F} .o-bk3{fill:#4DE1FF}
-.o-cool{fill:#DDE3FF} .o-water{fill:#5AB8FF}
-.office .cloud{animation:drift 26s steps(26) infinite alternate} .office .cloud.slow{animation-duration:38s}
+.s-sk1{fill:#2A2446} .s-sk2{fill:#45305A} .s-sk3{fill:#74406A} .s-sk4{fill:#B5536A} .s-sk5{fill:#E5735F} .s-sk6{fill:#F7A35C}
+.s-st{fill:#FFF4D6} .s-sun{fill:#FFE3A3} .s-sunh{fill:#FFB46B; opacity:.35} .s-cl{fill:#FFC7A8} .s-cl2{fill:#D98A8A}
+.s-gull{fill:#3A2E44} .s-plane{fill:#FFF4EA} .s-trail{fill:#FFE6D6; opacity:.7}
+.s-hl{fill:#6F4B6E} .s-hl2{fill:#4D3352} .s-lit{fill:#FFD98A}
+.s-sea{fill:#B8606A} .s-sea2{fill:#5E5373} .s-sea3{fill:#2C4F63} .s-ref{fill:#FFD08A} .s-wv{fill:#F5B3A0}
+.s-beam{fill:#FFF0BE; opacity:.22} .s-rock{fill:#3E3A48} .s-rock2{fill:#514B5C} .s-lhw{fill:#F4EFE6} .s-lhr{fill:#D2453A} .s-lamp{fill:#FFE9A8} .s-dk{fill:#1E1A26}
+.s-hull{fill:#1F4E5F} .s-hull2{fill:#B23A2E} .s-hullw{fill:#F2EEE6} .s-brw{fill:#F2EEE6} .s-win{fill:#FFD98A} .s-smk{fill:#E8D8D0; opacity:.6}
+.s-k1{fill:#E5383B} .s-k2{fill:#2F7F86} .s-k3{fill:#F2A33A} .s-k4{fill:#4C6FBF} .s-kd{fill:rgba(0,0,0,.25)}
+.s-quay{fill:#5E5866} .s-quay2{fill:#7A7382} .s-crane{fill:#F2A33A} .s-crane2{fill:#C27A1E}
+.s-dock{fill:#8A5A3B} .s-dock2{fill:#5B3A26} .s-post{fill:#5B3A26} .s-post2{fill:#3E281A}
+.s-crate{fill:#B9824F} .s-crate2{fill:#8E5E34} .s-suit{fill:#E5383B} .s-suit2{fill:#8E1F22}
+.office .drift{animation:drift 30s steps(30) infinite alternate} .office .drift.slow{animation-duration:44s}
 .office .glow{animation:pxBlink 3.2s steps(1) infinite; animation-delay:1s}
-@keyframes drift{to{transform:translateX(6px)}}
+.office .tw{animation:pxBlink 2.6s steps(1) infinite} .office .tw.d1{animation-delay:.9s} .office .tw.d2{animation-delay:1.7s}
+.office .beam{animation:beam 4s ease-in-out infinite; transform-box:fill-box; transform-origin:0 50%}
+.office .ship{animation:ship 5s ease-in-out infinite} .office .smoke{animation:smoke 4s steps(4) infinite}
+.office .sway{animation:sway 6s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 0}
+.office .gulls{animation:gulls 18s steps(36) infinite alternate} .office .plane{animation:plane 40s linear infinite}
+@keyframes beam{0%,100%{opacity:.25; transform:scaleX(.6)} 50%{opacity:1; transform:scaleX(1)}}
+@keyframes ship{50%{transform:translateY(.6px)}}
+@keyframes smoke{to{transform:translate(-3px,-3px); opacity:0}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)} 50%{transform:rotate(3deg)}}
+@keyframes gulls{to{transform:translate(12px,-3px)}}
+@keyframes plane{from{transform:translate(170px,8px)} to{transform:translate(-30px,4px)}}
 .top{text-shadow:0 2px 0 rgba(0,0,0,.35)}
 
 .app{position:relative; z-index:1; height:100%; min-height:0; box-sizing:border-box}
@@ -328,9 +340,9 @@ body{background:#3A4A7A; background-image:none}
 .a-walk{animation:pxWalk .25s steps(2) infinite}
 @keyframes pxWalk{50%{transform:translateY(-1px) rotate(4deg)}}
 .say{position:relative; justify-self:start; max-width:min(100%, 520px); background:#FFFFFF; color:var(--ink); font-weight:800; font-size:1.05rem; line-height:1.35; padding:10px 14px; border:3px solid #1B1F3B; border-radius:6px; box-shadow:4px 4px 0 #1B1F3B; margin-left:8%}
-.say::after{content:""; position:absolute; left:18%; bottom:-11px; width:12px; height:8px; background:#FFFFFF; border:3px solid #1B1F3B; border-top:0; box-shadow:3px 3px 0 #1B1F3B}
+.say::after{content:""; position:absolute; left:16%; bottom:-9px; width:14px; height:14px; background:var(--card); border:2.5px solid var(--ink); border-top:0; border-left:0; transform:rotate(45deg)}
 .say.tail-right{justify-self:end; margin-left:0; margin-right:8%}
-.say.tail-right::after{left:auto; right:18%}
+.say.tail-right::after{left:auto; right:16%}
 .say.pop{animation:bpop .3s steps(3)}
 
 @media (min-width: 900px) and (orientation: landscape){
@@ -366,11 +378,11 @@ body{background:#3A4A7A; background-image:none}
   .progress-row{font-size:.85rem}
   .actor-stage{display:block}
   .actor{max-height:none}
-  .say{position:absolute; z-index:2; top:2px; right:1%; left:auto; width:54%; max-width:none; margin:0; font-size:.92rem; line-height:1.3; padding:7px 10px; box-shadow:3px 3px 0 #1B1F3B}
+  .say{position:absolute; z-index:2; top:2px; right:1%; left:auto; width:54%; max-width:none; margin:0; font-size:.92rem; line-height:1.3; padding:7px 10px; box-shadow:0 3px 0 rgba(23,19,43,.55)}
   .say.tail-right{left:1%; right:auto; margin:0}
-  .say::after, .say.tail-right::after{top:auto; bottom:14px; width:8px; height:10px; border:3px solid #1B1F3B; box-shadow:none}
-  .say::after{left:-11px; right:auto; border-right:0}
-  .say.tail-right::after{right:-11px; left:auto; border-left:0; border-right:3px solid #1B1F3B}
+  .say::after, .say.tail-right::after{top:auto; bottom:12px; width:12px; height:12px; border:2.5px solid var(--ink); transform:rotate(45deg)}
+  .say::after{left:-8px; right:auto; border-top:0; border-right:0}
+  .say.tail-right::after{right:-8px; left:auto; border-bottom:0; border-left:0}
   #screen{padding-bottom:6px}
   .card{padding:14px 14px; gap:10px; border-radius:22px}
   h1{font-size:1.9rem} h2{font-size:1.45rem}
@@ -399,7 +411,7 @@ body{background:#3A4A7A; background-image:none}
    MISSIONE ESTERO: componenti nuovi (prove con l'AI, carta del profilo,
    semaforo dei dati) e ritocchi di contrasto.
    ===================================================================== */
-:root{--accent:#138A56; --accent-d:#0B5E3A; --ai:#5B4BD6; --ai-d:#3E31A8; --ok:#138A56; --ko:#B83227; --sky-d:#122A7E}
+:root{--accent:#2A7179; --accent-d:#174148; --ai:#B23A6E; --ai-d:#7A2249; --ok:#2E7D4F; --ko:#B83227; --sky-d:#17132B}
 .btn{background:var(--accent); box-shadow:0 5px 0 var(--accent-d)}
 .btn:active{box-shadow:0 1px 0 var(--accent-d)}
 .btn.big{box-shadow:0 6px 0 var(--accent-d)}
@@ -418,7 +430,7 @@ body{background:#3A4A7A; background-image:none}
 
 /* Prova con l'AI */
 .blocco{border:2px solid var(--line); border-radius:16px; padding:12px 14px; display:grid; gap:8px}
-.blocco.ai{border-color:var(--ai); background:#F4F2FF}
+.blocco.ai{border-color:var(--ai); background:#FBEFF4}
 .bh{font-size:1.02rem}
 .mat-list{margin:0; padding-left:1.2em; display:grid; gap:4px; font-weight:600; line-height:1.4}
 .mat-tbl{min-width:0; font-variant-numeric:tabular-nums}
@@ -517,3 +529,42 @@ input[type=range].untouched{opacity:.6}
   .ai-txt{font-size:.95rem}
   .seg .btn{font-size:.95rem; padding:10px 8px}
 }
+
+/* =====================================================================
+   VESTE "PORTO AL TRAMONTO": carte come cartoline di posta aerea,
+   bottoni con il contorno a inchiostro, fumetto tondo, barra a corda.
+   ===================================================================== */
+body{color:var(--ink)}
+.card{border:3px solid var(--ink); border-radius:12px; box-shadow:6px 6px 0 rgba(23,19,43,.6);
+  background:repeating-linear-gradient(-45deg, var(--valutazione) 0 10px, var(--card) 10px 20px, var(--percezione) 20px 30px, var(--card) 30px 40px) top / 100% 8px no-repeat, var(--card);
+  padding-top:24px}
+@media (max-width: 560px), (max-height: 760px){ .card{border-radius:10px; padding-top:20px} }
+.btn{border:2.5px solid var(--ink); border-radius:10px; box-shadow:0 4px 0 var(--ink); letter-spacing:.01em}
+.btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--ink)}
+.btn.big{border-radius:12px; box-shadow:0 5px 0 var(--ink)}
+.btn.alt{background:var(--card-2); color:var(--ink); box-shadow:0 4px 0 var(--ink)}
+.btn.alt:active{box-shadow:0 1px 0 var(--ink)}
+.btn.small{box-shadow:0 3px 0 var(--ink)}
+.btn:disabled{background:var(--card-2); color:var(--ink-2); border-color:var(--line); box-shadow:0 4px 0 var(--line)}
+.seg .btn[aria-pressed="true"]{background:var(--sky-lo); color:#fff; box-shadow:0 4px 0 var(--ink)}
+.ans{border-radius:10px; border:2px solid var(--line); background:#FFFFFF}
+.ans:hover{border-color:var(--ink)}
+.ans.picked{border-color:var(--ink); box-shadow:0 4px 0 var(--ink)}
+.cat-tag{border-radius:6px; border:2px solid var(--ink); padding:2px 10px}
+.tipo-tag{border-radius:6px}
+.scene, .cube-cap, details, .grid2 .cell, .prof-dl div, .corrette, .sem, .copia-pre, .tech div, .flow span{border-radius:8px}
+.blocco, .esito, .rc, .qcard, .prove-list li, .tr-row, .pg{border-radius:10px}
+.carta{border-radius:12px; background:linear-gradient(180deg,#FFF0DA,#FFFFFF 45%)}
+.list li::before{border-radius:50%; background:var(--valutazione); box-shadow:none}
+.steps li::before{border-radius:50%}
+#backNav{background:var(--gold); color:var(--ink); box-shadow:0 3px 0 var(--gold-d)}
+#backNav:hover{background:#FFD57A}
+.pill{border-radius:8px; background:rgba(255,255,255,.14); border:1.5px solid rgba(255,255,255,.35)}
+.pill:hover{background:rgba(255,255,255,.24)}
+.brand{font-weight:700; letter-spacing:.04em}
+.progress{height:12px; background:rgba(0,0,0,.35); border:2px solid rgba(255,255,255,.25); border-radius:6px}
+.progress b{border-radius:4px; background:repeating-linear-gradient(-60deg, #F4D9A8 0 6px, #D9A86A 6px 12px); background-size:24px 24px}
+.say{background:var(--card); border:2.5px solid var(--ink); border-radius:16px; box-shadow:0 4px 0 rgba(23,19,43,.55)}
+.chapter-big{color:var(--gold); text-shadow:0 4px 0 var(--valutazione-d)}
+.chip{background:#FFE9C2; color:#7A4A00}
+.avviso{background:#FFE9C2; color:#5C3A00}
