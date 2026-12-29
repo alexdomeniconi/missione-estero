@@ -553,7 +553,7 @@ function cartaHTML(st){
     <div class="row seg" role="group" aria-labelledby="ricQ">${["Sì", "In parte", "No"].map(r => `<button class="btn alt" data-ric="${r}" aria-pressed="${S.riconosci === r}">${r}</button>`).join("")}</div>
     ${S.riconosci && S.riconosci !== "Sì" ? `<p class="ric-nota" id="sceltaQ">Parlane con il team e con HR. Nel frattempo puoi simulare il profilo che ritieni più adatto a te: scegline uno qui sotto e la carta si aggiorna.</p>
       <div class="prof-grid" role="group" aria-labelledby="sceltaQ">${Object.keys(PROFILI).map(k => `<button class="pg" data-k="${k}" aria-pressed="${k === key}"><b>${PROFILI[k].nome}</b><small>${descriviCodice(k)}</small></button>`).join("")}</div>` : ""}
-    ${S.riconosci === "Sì" ? `<p class="src">Bene. Resta un'ipotesi: parlarne con il gruppo la rende più utile.</p>` : ""}`;
+    ${S.riconosci === "Sì" ? `<p class="ric-nota">Bene. Parlane comunque con il team e con HR: confrontarti con loro rende il profilo più utile.</p>` : ""}`;
 }
 function aiBoxHTML(fi){
   const perc = S.percorso || fi.percorso;
@@ -881,7 +881,7 @@ function method(){
         <li><span><b>Due opzioni con pari dignità</b>Ogni domanda di stile offre due modi di lavorare. Non c'è una risposta giusta, l'ordine è casuale e l'asse non si vede fino al risultato.</span></li>
         <li><span><b>Due scelte su tre</b>Su ogni asse vince il polo scelto almeno 2 volte su 3. Con 3 a 0 la tendenza è netta, con 2 a 1 è mista.</span></li>
         <li><span><b>Il profilo vicino</b>Se un asse è misto, il risultato mostra anche il profilo che si ottiene cambiando solo quell'asse.</span></li>
-        <li><span><b>Un'ipotesi da discutere</b>Se non ti riconosci, puoi scegliere tu il profilo: la carta lo indica come «scelto da te».</span></li>
+        <li><span><b>Parlane con il team e con HR</b>Il profilo è un punto di partenza da confrontare con gli altri. Se non ti riconosci, nel frattempo puoi simulare quello che ritieni più adatto a te: la carta lo indica come «scelto da te».</span></li>
       </ol>
       <div class="tbl-wrap"><table>
         <thead><tr><th>Codice</th><th>Profilo</th><th>Che cosa lo convince</th><th>Primo esercizio con l'AI</th><th>Attenzione</th></tr></thead>
