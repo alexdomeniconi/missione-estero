@@ -23,8 +23,9 @@ $m = [regex]::Match($index, '(?s)<body>(.*?)<script src="js/dati.js">')
 if (-not $m.Success) { throw "Non trovo il corpo di index.html" }
 $body = $m.Groups[1].Value
 
-$js = @("js/dati.js", "js/calcolo.js", "js/motore.js") | ForEach-Object { Leggi $_ }
-foreach ($pezzo in $js + $css) { if ($pezzo -match "</script|</style") { throw "Un file contiene </script> o </style>: non si puo' incorporare cosi'" } }
+$js = @("js/dati.js", "js/calcolo.js", "js/kpi.js", "js/scheda.js", "js/direzione.js", "js/motore.js") | ForEach-Object { Leggi $_ }
+foreach ($pezzo in $js + $css) { if ($pezzo -match "</script[\s/>]|</style[\s/>]")   # solo i tag che chiudono davvero (non </styleSheet> della scheda Excel)
+   { throw "Un file contiene </script> o </style>: non si puo' incorporare cosi'" } }
 
 $html = @"
 <!doctype html>
@@ -46,15 +47,7 @@ body{margin:0; padding:0}
 $css
 </style>
 </head>
-<body>$body<script>
-$($js[0])
-</script>
-<script>
-$($js[1])
-</script>
-<script>
-$($js[2])
-</script>
+<body>$body$(($js | ForEach-Object { "<script>`n" + $_ + "`n</script>" }) -join "`n")
 </body>
 </html>
 "@

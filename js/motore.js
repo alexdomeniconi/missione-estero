@@ -13,7 +13,7 @@ const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ITEMS = SCENE.flatMap(s => s.ordine);
 const TOTALE = ITEMS.length;
 
-function freshState(){ return { screen:"intro", scena:0, coda:[], answers:{}, prove:{}, ordine:{}, current:null, prefill:null, riconosci:null, scelto:null, percorso:null, hist:[] }; }
+function freshState(){ return { screen:"intro", scena:0, coda:[], answers:{}, prove:{}, ordine:{}, current:null, prefill:null, riconosci:null, scelto:null, percorso:null, confermato:false, mese:1, meseDir:12, ricordo:null, hist:[] }; }
 function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function esc(t){ return String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c])); }
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -228,6 +228,7 @@ function renderTop(){
 let advT, calcT;
 function snap(){ const { hist, ...rest } = S; return JSON.parse(JSON.stringify(rest)); }
 function goBack(){
+  if (S.screen === "direzione") return leaveMethod();   // dalla vista direzione si torna al risultato
   if (S.hist.length < 2) return;
   clearTimeout(advT); clearTimeout(calcT);
   const lasciato = S;
@@ -235,19 +236,29 @@ function goBack(){
   S = Object.assign(JSON.parse(JSON.stringify(S.hist[S.hist.length - 1])), { hist:lasciato.hist });
   const id = S.current;
   S.prefill = (S.screen === "stile" && lasciato.answers[id]) || (S.screen === "prova" && lasciato.prove[id]) || null;
-  if (S.screen === "result"){ S.riconosci = lasciato.riconosci; S.scelto = lasciato.scelto; S.percorso = lasciato.percorso; }
+  // le scelte fatte sul risultato (profilo, conferma, percorso, mesi) seguono chi torna indietro e poi di nuovo avanti
+  const ricordo = lasciato.screen === "result" ? Object.assign(Object.fromEntries(SCELTE_RISULTATO.map(k => [k, lasciato[k]])), { codice: calcolaStile(lasciato.answers).codice }) : lasciato.ricordo;
+  S.ricordo = ricordo || null;
   resume();
 }
-const NO_HIST = ["method", "calc"];
+const SCELTE_RISULTATO = ["riconosci", "scelto", "percorso", "confermato", "mese", "meseDir"];
+/* Al ritorno sul risultato: se il profilo calcolato è cambiato, un «Sì» non vale più per il nuovo profilo. */
+function ripristinaScelte(){
+  const r = S.ricordo; S.ricordo = null; if (!r) return;
+  const stesso = r.codice === calcolaStile(S.answers).codice;
+  SCELTE_RISULTATO.forEach(k => { if (stesso || !["riconosci", "confermato"].includes(k) || r.riconosci !== "Sì") S[k] = r[k]; });
+  if (S.scelto === calcolaStile(S.answers).codice) S.scelto = null;   // la scelta coincide con il nuovo profilo calcolato
+}
+const NO_HIST = ["method", "calc", "direzione"];
 function show(html, cls = "", raw = false){
   if (!NO_HIST.includes(S.screen)){
     const cur = snap(), top = S.hist[S.hist.length - 1];
     if (!(top && top.screen === cur.screen && top.current === cur.current && top.scena === cur.scena)) S.hist.push(cur);
   }
   delete root.dataset.calma;
-  $("backNav").hidden = NO_HIST.includes(S.screen) || S.hist.length < 2;
-  $("app").classList.toggle("wide", S.screen === "method" || S.screen === "result");
-  $("progressRow").hidden = S.screen === "method";
+  $("backNav").hidden = S.screen !== "direzione" && (NO_HIST.includes(S.screen) || S.hist.length < 2);
+  $("app").classList.toggle("wide", ["method", "result", "direzione"].includes(S.screen));
+  $("progressRow").hidden = S.screen === "method" || S.screen === "direzione";
   $("howBtn").textContent = S.screen === "method" ? "Torna al gioco" : "Come funziona";
   $("screen").innerHTML = raw ? `<div class="stack enter ${cls}">${html}</div>` : `<section class="card enter ${cls}">${html}</section>`;
   $("screen").scrollTop = 0;
@@ -584,17 +595,195 @@ async function copiaTesto(txt){
     document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok;
   } catch (e) { return false; }
 }
+/* ---- Il tuo percorso: tre KPI del profilo. Compare solo dopo «Ti riconosci?» e non entra nella sintesi. ---- */
+const TACCHE = [1, 6, 12, 18, 24, 30, 36];
+const numKpi = (k, v) => { const n = String(v).replace(".", ","); return k.unita === "%" ? n + "%" : n + " " + k.unita; };
+function cursoreMesiHTML(id, mese, nota){
+  return `<label class="conf-l mese-l" for="${id}"><b id="${id}L">Mese ${mese} di 36</b>${nota ? ` <span class="src">${nota}</span>` : ""}</label>
+    <div class="conf-row"><input type="range" id="${id}" class="mese-r" min="1" max="36" step="1" value="${mese}" aria-valuetext="Mese ${mese} di 36"></div>
+    <div class="tacche" aria-hidden="true">${TACCHE.map(m => `<span style="left:${(m - 1) / 35 * 100}%">${m}</span>`).join("")}</div>`;
+}
+function aggiornaCursore(id, mese){
+  $(id).setAttribute("aria-valuetext", `Mese ${mese} di 36`);
+  $(id + "L").textContent = `Mese ${mese} di 36`;
+}
+function statoPercorso(mese){
+  if (mese <= 5) return "Stai misurando il punto di partenza. Nessun obiettivo da raggiungere.";
+  if (mese === 6) return "Il punto di partenza è pronto: ora si conferma il primo obiettivo.";
+  if ([12, 18, 24, 30].includes(mese)) return "Mese di revisione: si fissa l'obiettivo dei prossimi 6 mesi.";
+  if (mese === 36) return "Bilancio finale: confronta il risultato con il punto di partenza.";
+  return `Prossima revisione: mese ${prossimaRevisione(mese)}`;
+}
+/* Grafico del benchmark: da p al mese 6 (dal mese 1 se fisso) fino al mese 36. */
+const GK = { w:170, h:100, x0:8, x1:158, y0:16, y1:68 };
+const gkX = m => GK.x0 + (m - 1) / 35 * (GK.x1 - GK.x0);
+function scalaKpi(k){
+  const v = k.fisso ? [k.m36] : [k.p, k.m12, k.m36];
+  let lo = Math.min(...v), hi = Math.max(...v);
+  if (hi - lo < 1){ lo -= 10; hi += 10; }
+  return val => GK.y1 - (val - lo) / (hi - lo) * (GK.y1 - GK.y0);
+}
+function puntoKpi(k, mese){
+  if (!k.fisso && mese < 6) return null;
+  return k.fisso ? k.m36 : mese === 6 ? k.p : benchmarkKpi(k, mese);
+}
+function graficoKpi(k, i, mese){
+  const y = scalaKpi(k), da = k.fisso ? 1 : 6;
+  const pts = []; for (let m = da; m <= 36; m++) pts.push(`${gkX(m).toFixed(1)},${y(puntoKpi(k, m)).toFixed(1)}`);
+  const p = puntoKpi(k, mese), inizio = puntoKpi(k, da), fine = k.m36;
+  return `<svg class="kpi-svg" viewBox="0 0 ${GK.w} ${GK.h}" role="img" aria-label="Benchmark dal mese ${da} (${numKpi(k, inizio)}) al mese 36 (${numKpi(k, fine)})">
+      ${k.fisso ? "" : `<rect x="${GK.x0}" y="${GK.y0 - 14}" width="${(gkX(6) - GK.x0).toFixed(1)}" height="${GK.y1 - GK.y0 + 20}" class="kg-misura"/><text x="${GK.x0 + 2}" y="${GK.y0 - 5}" class="kg-t">misura</text>`}
+      <line x1="${GK.x0}" x2="${GK.x1}" y1="${GK.y1 + 8}" y2="${GK.y1 + 8}" class="kg-asse"/>
+      ${[1, 6, 12, 24, 36].map(m => `<text x="${gkX(m).toFixed(1)}" y="${GK.h - 2}" class="kg-t" text-anchor="middle">${m}</text>`).join("")}
+      <polyline points="${pts.join(" ")}" class="kg-linea"/>
+      <text x="${(gkX(da) + 3).toFixed(1)}" y="${(y(inizio) + (k.giu ? -6 : 13)).toFixed(1)}" class="kg-v">${numKpi(k, inizio)}</text>
+      <text x="${GK.x1}" y="${(y(fine) - 5).toFixed(1)}" class="kg-v" text-anchor="end">${numKpi(k, fine)}</text>
+      <circle id="kpiDot${i}" r="4.5" cx="${p === null ? -20 : gkX(mese).toFixed(1)}" cy="${p === null ? -20 : y(p).toFixed(1)}" class="kg-dot"${p === null ? ` visibility="hidden"` : ""}/>
+    </svg>`;
+}
+function schedaKpiHTML(k, i, mese){
+  const b = benchmarkKpi(k, mese);
+  const extra = [k.giu ? "meglio se basso" : "", k.fisso ? "fisso dal mese 1" : ""].filter(Boolean).join(" · ");
+  return `<article class="kpi-card">
+      <span class="eyebrow">${KPI_TIPI[i]}</span>
+      <h3>${esc(k.titolo)}</h3>
+      <div class="kpi-num"><span class="src">Benchmark del mese</span><b id="kpiV${i}">${b === null ? "Si misura" : esc(testoBenchmark(k, b))}</b></div>
+      ${graficoKpi(k, i, mese)}
+      ${extra ? `<p class="kpi-extra">${extra}</p>` : ""}
+      <p class="src">${esc(k.descrizione)}</p>
+      <details><summary>Come si misura</summary>
+        <dl class="kpi-dl">
+          <div><dt>Obiettivo</dt><dd>${esc(k.obiettivo)}</dd></div>
+          <div><dt>Metrica</dt><dd>${esc(k.metrica)}</dd></div>
+          <div><dt>Come raccoglierlo</dt><dd>${esc(k.raccolta)}</dd></div>
+          <div><dt>Partenza di esempio</dt><dd>${esc(numKpi(k, k.p))}</dd></div>
+          <div><dt>Mese 12 · mese 36</dt><dd>${esc(testoBenchmark(k, k.m12))} · ${esc(testoBenchmark(k, k.m36))}</dd></div>
+          ${k.nota ? `<div><dt>Nota</dt><dd>${esc(k.nota)}</dd></div>` : ""}
+        </dl>
+      </details>
+    </article>`;
+}
+const eccezioneKpi = (codice, mese) => mese <= 6 && KPI[codice].some(k => k.fisso) ? "Fa eccezione la verifica delle bozze: vale dal primo mese." : "";
+function percorsoHTML(st){
+  if (!S.confermato) return `<p class="src percorso-attesa">Rispondi a «Ti riconosci?» per vedere il tuo percorso.</p>`;
+  const codice = S.scelto || st.codice, mese = S.mese;
+  return `<span class="eyebrow">Il tuo percorso</span>
+    <h2>Tre KPI per i prossimi 36 mesi</h2>
+    <p>Servono a te per seguire i tuoi progressi, non a valutarti.</p>
+    ${cursoreMesiHTML("meseR", mese)}
+    <p class="perc-stato" id="percStato" aria-live="polite">${statoPercorso(mese)}</p>
+    <p class="perc-stato" id="percEcc"${eccezioneKpi(codice, mese) ? "" : " hidden"}>${eccezioneKpi(codice, mese)}</p>
+    <div class="kpi-grid">${KPI[codice].map((k, i) => schedaKpiHTML(k, i, mese)).join("")}</div>
+    <p class="src">Esempio: i punti di partenza sono inventati e gli obiettivi ai mesi 12 e 36 sono ipotesi. Il percorso mostrato vale se ogni obiettivo semestrale viene raggiunto. Nella scheda Excel il calcolo parte dai tuoi dati.</p>
+    <div class="row scarica"><button class="btn" id="scarica">Scarica la scheda personale</button><span class="src">Il file si crea sul tuo dispositivo. Nessuno lo riceve.</span></div>`;
+}
+/* Il cursore cambia solo numeri, punti e riga di stato: la sezione non si ridisegna. */
+function aggiornaPercorso(st){
+  const codice = S.scelto || st.codice, mese = S.mese;
+  aggiornaCursore("meseR", mese);
+  $("percStato").textContent = statoPercorso(mese);
+  const ecc = eccezioneKpi(codice, mese); $("percEcc").textContent = ecc; $("percEcc").hidden = !ecc;
+  KPI[codice].forEach((k, i) => {
+    const b = benchmarkKpi(k, mese), p = puntoKpi(k, mese), dot = $("kpiDot" + i);
+    $("kpiV" + i).textContent = b === null ? "Si misura" : testoBenchmark(k, b);
+    if (p === null) dot.setAttribute("visibility", "hidden");
+    else { dot.removeAttribute("visibility"); dot.setAttribute("cx", gkX(mese).toFixed(1)); dot.setAttribute("cy", scalaKpi(k)(p).toFixed(1)); }
+  });
+}
+function legaPercorso(st){
+  if (!S.confermato) return;
+  $("meseR").addEventListener("input", e => { S.mese = +e.target.value; aggiornaPercorso(st); });
+  $("scarica").onclick = () => scaricaScheda(S.scelto || st.codice);
+}
+
+/* ---- Vista direzione: schermata dimostrativa con soli totali aziendali inventati ---- */
+const STATI_DIR = {
+  misura:   { ico:"…", t:() => "Si misura il punto di partenza. Nessun obiettivo." },
+  nascosto: { ico:"⊘", t:() => "Meno di 5 risposte: dato nascosto per proteggere l'anonimato." },
+  linea:    { ico:"✓", t:() => "In linea con il benchmark." },
+  sotto:    { ico:"↓", t:() => "Sotto il benchmark. Osserva il prossimo mese." },
+  causa:    { ico:"!", t:i => "Sotto da almeno 3 mesi. " + DIREZIONE.misure[i].azione }
+};
+const GD = { w:300, h:130, x0:30, x1:262, y0:10, y1:108 };
+const gdX = m => GD.x0 + (m - 1) / 35 * (GD.x1 - GD.x0);
+const gdY = v => GD.y1 - v / 100 * (GD.y1 - GD.y0);
+function graficoDir(i, mese){
+  const tratti = []; let cur = [];
+  for (let m = 1; m <= 36; m++){ const q = quotaDirezione(i, m); if (q === null){ if (cur.length) tratti.push(cur); cur = []; } else cur.push(`${gdX(m).toFixed(1)},${gdY(q).toFixed(1)}`); }
+  if (cur.length) tratti.push(cur);
+  const bench = []; for (let m = 7; m <= 36; m++) bench.push(`${gdX(m).toFixed(1)},${gdY(benchmarkKpi(DIREZIONE.benchmark, m)).toFixed(1)}`);
+  const qFine = quotaDirezione(i, 36);
+  return `<svg class="dir-svg" viewBox="0 0 ${GD.w} ${GD.h}" role="img" aria-label="Quota mese per mese, linea continua, e benchmark, linea tratteggiata, dal mese 1 al mese 36">
+      ${[0, 50, 100].map(v => `<line x1="${GD.x0}" x2="${GD.x1}" y1="${gdY(v)}" y2="${gdY(v)}" class="kg-griglia"/><text x="${GD.x0 - 4}" y="${gdY(v) + 3}" class="kg-t" text-anchor="end">${v}%</text>`).join("")}
+      ${[1, 6, 12, 18, 24, 30, 36].map(m => `<text x="${gdX(m).toFixed(1)}" y="${GD.h - 4}" class="kg-t" text-anchor="middle">${m}</text>`).join("")}
+      <polyline points="${bench.join(" ")}" class="kg-bench"/>
+      <text x="${gdX(7).toFixed(1)}" y="${(gdY(benchmarkKpi(DIREZIONE.benchmark, 7)) - 6).toFixed(1)}" class="kg-v kg-bench-t">benchmark</text>
+      ${tratti.map(t => t.length > 1 ? `<polyline points="${t.join(" ")}" class="kg-linea"/>` : `<circle cx="${t[0].split(",")[0]}" cy="${t[0].split(",")[1]}" r="2" class="kg-dot-s"/>`).join("")}
+      ${qFine === null ? "" : `<text x="${GD.x1 + 4}" y="${(gdY(qFine) + 3).toFixed(1)}" class="kg-v">quota</text>`}
+      <line id="dirMese${i}" x1="${gdX(mese).toFixed(1)}" x2="${gdX(mese).toFixed(1)}" y1="${GD.y0 - 4}" y2="${GD.y1 + 2}" class="kg-mese"/>
+    </svg>`;
+}
+function testiDir(i, mese){
+  const q = quotaDirezione(i, mese), b = benchmarkKpi(DIREZIONE.benchmark, mese), s = statoDirezione(i, mese);
+  return { quota: q === null ? "—" : q + "%", bench: b === null ? "benchmark del mese: nessuno (mesi 1-6)" : `benchmark del mese: ${String(b).replace(".", ",")}%`, stato: s, ico: STATI_DIR[s].ico, testo: STATI_DIR[s].t(i) };
+}
+function partecipazioneHTML(mese){
+  const n = DIREZIONE.risposte[mese - 1], nascosto = n < DIREZIONE.minimo;
+  return `<p><b>Persone che misurano: ${DIREZIONE.misurano[mese - 1]} su ${DIREZIONE.persone}</b></p>
+    ${mese >= 7 && !nascosto ? `<p><b>Moduli anonimi ricevuti: ${n}</b></p>` : ""}
+    ${mese >= 7 ? `<p class="src">Risponde solo chi ha superato i primi 6 mesi del proprio percorso.</p>` : ""}`;
+}
+function direzione(){
+  const back = ["method", "direzione"].includes(S.screen) ? S.back : S.screen;
+  if (back !== "result") return leaveMethod();
+  S.back = back; S.screen = "direzione";
+  bussola("Questa è solo una vista di esempio: dati inventati e soli totali.", "think", { side:"right" });
+  const mese = S.meseDir;
+  show(`<div class="dir-tag" role="note">Dati inventati</div>
+    <span class="eyebrow">Esempio dimostrativo</span>
+    <h1>Vista direzione</h1>
+    <p>Che cosa vedrebbe la direzione: solo totali aziendali. Nessun dato per profilo o per persona. Le tue risposte non entrano qui.</p>
+    ${cursoreMesiHTML("meseD", mese, "· mesi dall'avvio del progetto")}
+    <div class="dir-part" id="dirPart" aria-live="polite">${partecipazioneHTML(mese)}</div>
+    <div class="dir-grid">${DIREZIONE.misure.map((x, i) => { const t = testiDir(i, mese);
+      return `<article class="kpi-card dir-card">
+        <h3>${esc(x.nome)}</h3>
+        <p class="src">${esc(x.domanda)}</p>
+        <div class="kpi-num dir-num"><b id="dirQ${i}">${t.quota}</b><span class="src" id="dirB${i}">${t.bench}</span></div>
+        ${graficoDir(i, mese)}
+        <p class="dir-stato st-${t.stato}" id="dirS${i}"><span class="st-ico" aria-hidden="true">${t.ico}</span><span>${esc(t.testo)}</span></p>
+      </article>`; }).join("")}</div>
+    <p>Una quota bassa non indica chi è in difficoltà. Serve a decidere dove dare tempo, formazione o strumenti.</p>
+    <p class="src">Il benchmark aziendale (50% al mese 12, 80% al mese 36) è un'ipotesi.</p>
+    <button class="btn" id="dirBack">Torna al risultato</button>`, "direzione");
+  $("meseD").addEventListener("input", e => {
+    const m = S.meseDir = +e.target.value;
+    aggiornaCursore("meseD", m);
+    $("dirPart").innerHTML = partecipazioneHTML(m);
+    DIREZIONE.misure.forEach((x, i) => {
+      const t = testiDir(i, m);
+      $("dirQ" + i).textContent = t.quota; $("dirB" + i).textContent = t.bench;
+      $("dirS" + i).className = "dir-stato st-" + t.stato;
+      $("dirS" + i).innerHTML = `<span class="st-ico" aria-hidden="true">${t.ico}</span><span>${esc(t.testo)}</span>`;
+      ["x1", "x2"].forEach(a => $("dirMese" + i).setAttribute(a, gdX(m).toFixed(1)));
+    });
+  });
+  $("dirBack").onclick = leaveMethod;
+}
+
 function result(fromResume){
+  ripristinaScelte();
   S.screen = "result"; S.current = null;
   const st = calcolaStile(S.answers), fi = calcolaFiducia(S.prove);
   bussola("Missione compiuta. Ecco i tuoi due esiti, separati.", "cheer", { side:"left", hop:!fromResume, p:"trofeo", f:"stelle" });
   show(`<section class="card" id="cartaBox">${cartaHTML(st)}</section>
+    <section class="card" id="percorsoBox">${percorsoHTML(st)}</section>
     <section class="card ai-box" id="aiBox">${aiBoxHTML(fi)}</section>
     <section class="card">${semaforoHTML()}</section>
     <section class="card" id="cuboBox"><span class="eyebrow">Gli 8 profili</span><h2>Dove si trova la tua carta</h2>${cube3dHTML(S.scelto || st.codice)}</section>
     <section class="card">
       <p class="src">La sintesi anonima contiene solo i tre assi, l'esito della fiducia e le prove corrette: nessun nome di profilo o di persona.</p>
-      <div class="row"><button class="btn" id="copia">Copia sintesi anonima</button><button class="btn alt" id="again">Rigioca</button></div>
+      <div class="row"><button class="btn" id="copia">Copia sintesi anonima</button><button class="btn alt" id="again">Rigioca</button><button class="btn alt" id="dirBtn">Vista direzione (dati di esempio)</button></div>
       <p class="copia-msg" id="copiaMsg" role="status"></p>
       <pre class="copia-pre" id="copiaPre" hidden></pre>
       <p class="demo-note">Demo didattica, casi e dati inventati. <button class="link" id="how2">Come funziona</button></p>
@@ -602,18 +791,25 @@ function result(fromResume){
   initCube3d(S.scelto || st.codice);
   const legaCarta = () => {
     document.querySelectorAll("[data-ric]").forEach(b => b.onclick = () => {
+      const prima = S.scelto;
       S.riconosci = b.dataset.ric;
-      if (S.riconosci === "Sì") S.scelto = null;
-      aggiornaCarta(false);
+      if (S.riconosci === "Sì"){ S.scelto = null; S.confermato = true; }
+      else S.confermato = false;   // «In parte» o «No»: si conferma cliccando uno degli otto profili
+      aggiornaCarta(prima !== S.scelto);   // con «Sì» la carta torna al profilo calcolato: anche il cubo
     });
     document.querySelectorAll(".pg").forEach(b => b.onclick = () => {
+      const prima = S.scelto;
       S.scelto = b.dataset.k === st.codice ? null : b.dataset.k;
-      aggiornaCarta(true);
+      S.confermato = true;   // vale anche se sceglie lo stesso profilo calcolato
+      aggiornaCarta(prima !== S.scelto);
     });
   };
+  let percKey = S.confermato + (S.scelto || st.codice);
   const aggiornaCarta = (cambiaProfilo) => {
     const focusK = document.activeElement && (document.activeElement.dataset.k || document.activeElement.dataset.ric);
     $("cartaBox").innerHTML = cartaHTML(st);
+    const k = S.confermato + (S.scelto || st.codice);
+    if (k !== percKey){ percKey = k; $("percorsoBox").innerHTML = percorsoHTML(st); legaPercorso(st); }   // il mese resta quello scelto
     if (cambiaProfilo){
       $("cuboBox").innerHTML = `<span class="eyebrow">Gli 8 profili</span><h2>Dove si trova la tua carta</h2>${cube3dHTML(S.scelto || st.codice)}`;
       initCube3d(S.scelto || st.codice);
@@ -627,7 +823,7 @@ function result(fromResume){
     $("aiBox").innerHTML = aiBoxHTML(fi); legaPercorsi();
     const f = document.querySelector(`[data-perc="${S.percorso}"]`); if (f) f.focus({ preventScroll:true });
   });
-  legaCarta(); legaPercorsi();
+  legaCarta(); legaPercorsi(); legaPercorso(st);
   $("copia").onclick = async () => {
     const txt = sintesi(st, fi), ok = await copiaTesto(txt);
     $("copiaMsg").textContent = ok ? "Sintesi copiata. Puoi incollarla nella chat del gruppo." : "Non riesco a copiare da qui: seleziona il testo qui sotto e copialo.";
@@ -635,6 +831,7 @@ function result(fromResume){
   };
   $("again").onclick = () => { S = freshState(); intro(); };
   $("how2").onclick = () => { location.hash = "metodo"; };
+  $("dirBtn").onclick = () => { location.hash = "direzione"; };
 }
 
 function demoFill(){
@@ -646,7 +843,7 @@ function demoFill(){
 
 /* ---- Pagina "Come funziona" ---- */
 function method(){
-  const back = S.screen === "method" ? S.back : S.screen;
+  const back = ["method", "direzione"].includes(S.screen) ? S.back : S.screen;
   S.back = back; S.screen = "method";
   const finita = back === "result";
   bussola("Qui ti mostro come funziona il gioco: punteggi, privacy e limiti.", "think", { side:"right", p:"libro", f:"lampadina" });
@@ -697,7 +894,19 @@ function method(){
       <p class="src">Durante una prova Bussola resta neutra: stessa espressione e stessa frase finché non confermi.</p>
     </section>
 
-    <section>
+    ${finita ? `<section>
+      <h2>Il percorso e i KPI</h2>
+      <ul class="list">
+        <li>Per ogni profilo ci sono tre KPI: uso dell'AI, qualità dei risultati e il punto di attenzione del profilo.</li>
+        <li>Nei mesi 1-6 si misura soltanto il punto di partenza. Dal mese 7 compare un benchmark che cambia ogni mese.</li>
+        <li>Ogni 6 mesi c'è una revisione: si fissa l'obiettivo dei 6 mesi successivi.</li>
+        <li>Punti di partenza e obiettivi sono valori ipotetici, da adattare.</li>
+        <li>I KPI servono all'autovalutazione. Alla direzione arriva solo il totale aziendale anonimo.</li>
+        <li>La vista direzione mostra dati inventati, solo totali, e nasconde le percentuali con meno di 5 risposte.</li>
+      </ul>
+    </section>
+
+    ` : ""}<section>
       <h2>Privacy</h2>
       <ul class="list">
         <li>Partecipazione volontaria.</li>
@@ -705,6 +914,7 @@ function method(){
         <li>Se ricarichi la pagina, si ricomincia da capo.</li>
         <li>Font e librerie sono nei file del gioco: la pagina non contatta altri server.</li>
         <li>«Copia sintesi anonima» copia solo i tre assi, l'esito della fiducia e il numero di prove corrette. Lo fai tu, se vuoi.</li>
+        ${finita ? "<li>La scheda personale si crea sul tuo dispositivo e non viene inviata a nessuno.</li>" : ""}
       </ul>
     </section>
 
@@ -727,7 +937,7 @@ function method(){
     <section>
       <h2>Crediti</h2>
       <p class="src">Progetto per la challenge Roncucci di ${CREDITI.autori.slice(0, -1).join(", ")} e ${CREDITI.autori[CREDITI.autori.length - 1]}.</p>
-      <p class="src">Grafica 3D con three.js (licenza MIT). Font Baloo 2 e Nunito (SIL Open Font License), inclusi nei file del gioco.</p>
+      <p class="src">Grafica 3D con three.js (licenza MIT). Font Fredoka e Figtree (SIL Open Font License), inclusi nei file del gioco.</p>
     </section>
     <button class="btn" id="backBtn">Torna al gioco</button>`, "method");
   $("backBtn").onclick = leaveMethod;
@@ -735,7 +945,7 @@ function method(){
 function leaveMethod(){ history.replaceState(null, "", location.pathname + location.search); route(); }
 
 function resume(){
-  const where = S.screen === "method" ? S.back : S.screen;
+  const where = ["method", "direzione"].includes(S.screen) ? S.back : S.screen;
   S.screen = where;
   if (where === "result" || where === "calc") return result(true);
   if (where === "stile" && domanda(S.current)) return stile(domanda(S.current));
@@ -743,7 +953,7 @@ function resume(){
   if (where === "scena") return startScene(S.scena);
   intro();
 }
-function route(){ location.hash === "#metodo" ? method() : resume(); }
+function route(){ location.hash === "#metodo" ? method() : location.hash === "#direzione" ? direzione() : resume(); }
 
 $("howBtn").onclick = () => { S.screen === "method" ? leaveMethod() : (location.hash = "metodo"); };
 $("actor").onclick = tocca;

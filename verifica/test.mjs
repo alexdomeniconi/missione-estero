@@ -3,8 +3,8 @@
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const ctx = vm.createContext({});
-for (const f of ["js/dati.js", "js/calcolo.js"]) vm.runInContext(readFileSync(new URL("../" + f, import.meta.url), "utf8"), ctx, { filename: f });
+const ctx = vm.createContext({ TextEncoder });
+for (const f of ["js/dati.js", "js/calcolo.js", "js/kpi.js", "js/scheda.js", "js/direzione.js"]) vm.runInContext(readFileSync(new URL("../" + f, import.meta.url), "utf8"), ctx, { filename: f });
 const run = code => vm.runInContext(code, ctx);
 const { calcolaStile, calcolaFiducia } = { calcolaStile: run("calcolaStile"), calcolaFiducia: run("calcolaFiducia") };
 const PROFILI = run("PROFILI");
@@ -67,6 +67,39 @@ for (const [lbl, prove, esito, corrette, percorso] of casi){
   check(f.percorso === percorso, `${lbl}: percorso atteso ${percorso}, ottenuto ${f.percorso}`);
   console.log(`   ${lbl.padEnd(36)} eccesso ${f.eccesso.toFixed(2)}  difetto ${f.difetto.toFixed(2)}  → ${f.esito}, ${f.corrette}/5, ${f.percorso}`);
 }
+
+console.log("\n3) KPI di adozione dell'AI");
+const KPI = run("KPI"), KPI_CAMPI = run("KPI_CAMPI"), benchmarkKpi = run("benchmarkKpi"), creaScheda = run("creaScheda");
+const DIREZIONE = run("DIREZIONE"), quotaDirezione = run("quotaDirezione"), statoDirezione = run("statoDirezione");
+const kpiDi = (codice, titolo) => KPI[codice].find(k => k.titolo === titolo);
+check(Object.keys(KPI).sort().join() === Object.keys(PROFILI).sort().join(), "i codici di KPI coincidono con quelli di PROFILI");
+for (const [codice, lista] of Object.entries(KPI)){
+  check(lista.length === 3, `${codice}: 3 KPI`);
+  lista.forEach(k => Object.keys(KPI_CAMPI).forEach(c => check(typeof k[c] === "string" && k[c].trim() !== "", `${codice} ${k.titolo}: campo ${c} compilato`)));
+  lista.forEach(k => { for (let m = 1; m <= 6; m++) check(k.fisso ? benchmarkKpi(k, m) === k.m36 : benchmarkKpi(k, m) === null, `${codice} ${k.titolo}: mese ${m} senza benchmark (salvo fisso)`); });
+}
+const sci = kpiDi("RFC", "Analisi svolte con l'AI");
+[[9, 30], [12, 40], [18, 47.5], [36, 70]].forEach(([m, v]) => check(benchmarkKpi(sci, m) === v, `Scienziato, analisi con AI: mese ${m} atteso ${v}, ottenuto ${benchmarkKpi(sci, m)}`));
+const boz = kpiDi("RNC", "Bozze verificate prima dell'invio");
+for (let m = 1; m <= 36; m++) check(benchmarkKpi(boz, m) === 100, `Realizzatore, bozze verificate: 100 al mese ${m}`);
+const rit = kpiDi("RFD", "Ritardo nella decisione");
+check(benchmarkKpi(rit, 12) === 5 && benchmarkKpi(rit, 36) === 2, "Stratega, ritardo: 5 al mese 12 e 2 al mese 36");
+for (let m = 8; m <= 36; m++) check(benchmarkKpi(rit, m) <= benchmarkKpi(rit, m - 1), `Stratega, ritardo: non sale dal mese ${m - 1} al mese ${m}`);
+for (const codice of Object.keys(KPI)){ const b = creaScheda(codice); check(b[0] === 0x50 && b[1] === 0x4B, `${codice}: la scheda inizia con PK`); }
+console.log("   KPI, benchmark e scheda controllati");
+
+console.log("\n4) Vista direzione (dati inventati)");
+const serie = [DIREZIONE.misurano, DIREZIONE.risposte, ...DIREZIONE.misure.map(m => m.si)];
+serie.forEach((s, i) => check(s.length === 36, `serie ${i}: 36 valori`));
+for (let m = 0; m < 36; m++){
+  check(DIREZIONE.risposte[m] <= DIREZIONE.misurano[m], `mese ${m + 1}: risposte non oltre chi misura`);
+  DIREZIONE.misure.forEach(x => check(x.si[m] <= DIREZIONE.risposte[m], `mese ${m + 1}, ${x.nome}: sì non oltre le risposte`));
+}
+for (let m = 1; m <= 6; m++) DIREZIONE.misure.forEach((x, i) => check(statoDirezione(i, m) === "misura", `mese ${m}, ${x.nome}: misura`));
+DIREZIONE.misure.forEach((x, i) => check(statoDirezione(i, 8) === "nascosto" && quotaDirezione(i, 8) === null, `mese 8, ${x.nome}: nascosto, quota null`));
+[[0, 58, "linea"], [1, 50, "linea"], [2, 42, "causa"]].forEach(([i, q, s]) => check(quotaDirezione(i, 12) === q && statoDirezione(i, 12) === s, `mese 12, ${DIREZIONE.misure[i].nome}: atteso ${q} e ${s}, ottenuto ${quotaDirezione(i, 12)} e ${statoDirezione(i, 12)}`));
+DIREZIONE.misure.forEach((x, i) => check(quotaDirezione(i, 36) === 82 && statoDirezione(i, 36) === "linea", `mese 36, ${x.nome}: 82 e linea`));
+console.log("   serie, anonimato e stati controllati");
 
 console.log(`\n${ok} controlli superati, ${ko} falliti.`);
 process.exit(ko ? 1 : 0);
