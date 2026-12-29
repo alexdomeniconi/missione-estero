@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>Missione estero</title>
+<meta name="claude:search" content="Trivia a scene in pixel art: un consulente, con un'assistente AI di nome Bussola, aiuta un'impresa inventata a entrare in un mercato estero. Si risponde a domande sul proprio stile di lavoro e si giudicano risposte dell'AI, con un cursore di sicurezza. Alla fine due esiti separati: profilo di stile tra otto e fiducia nell'AI. Quiz, gioco formativo, demo didattica.">
 <link rel="icon" href="data:,">
 <!-- File unico condivisibile, versione pixel art. Generato da crea-condivisibile.ps1: per modificarlo, cambia i file del progetto e rigeneralo. Demo didattica, casi e dati inventati. -->
 <style>
@@ -509,7 +510,6 @@ input[type=range].untouched{opacity:.6}
 .prove-list li.ko .pl-res{color:#7A5800}
 .pl-rule{font-size:.88rem; font-weight:700}
 .perc-t{font-weight:700}
-.ruolo{font-size:1.3rem; font-family:var(--f-display); font-weight:800; display:flex; gap:4px 10px; align-items:baseline; flex-wrap:wrap}
 
 /* Semaforo dei dati */
 .semaforo{list-style:none; margin:0; padding:0; display:grid; gap:10px}
@@ -756,29 +756,21 @@ const PROVE = [
 /* Gli 8 profili. Codice = Percezione (R/E) + Valutazione (F/N) + Azione (C/D). */
 const PROFILI = {
   RFC:{ nome:"Scienziato",   frase:"Mi convinco quando vedo i dati e un percorso chiaro da seguire.",
-        convince:"Vantaggi oggettivi, dati, percorso chiaro", esercizio:"Confrontare la stessa analisi con e senza AI", attenzione:"Può aspettare prove perfette",
-        difesa:"Chiedi dati e un confronto onesto prima di ogni passo." },
+        convince:"Vantaggi oggettivi, dati, percorso chiaro", esercizio:"Confrontare la stessa analisi con e senza AI", attenzione:"Può aspettare prove perfette" },
   RND:{ nome:"Inventore",    frase:"Mi piace provare strade nuove e immaginare che cosa potrà funzionare domani.",
-        convince:"Sperimentare, opportunità future", esercizio:"Costruire un nuovo flusso di ricerca", attenzione:"Può saltare la documentazione",
-        difesa:"Proponi di sperimentare in piccolo invece di aspettare la certezza." },
+        convince:"Sperimentare, opportunità future", esercizio:"Costruire un nuovo flusso di ricerca", attenzione:"Può saltare la documentazione" },
   RFD:{ nome:"Stratega",     frase:"Ho bisogno di tempo per capire dove porta una scelta nel lungo periodo.",
-        convince:"Senso di lungo periodo, tempo per analizzare", esercizio:"Scenari di ingresso in un mercato", attenzione:"Può rimandare la decisione",
-        difesa:"Riporta la discussione sul lungo periodo e chiedi il tempo per analizzare." },
+        convince:"Senso di lungo periodo, tempo per analizzare", esercizio:"Scenari di ingresso in un mercato", attenzione:"Può rimandare la decisione" },
   RNC:{ nome:"Realizzatore", frase:"Voglio risultati concreti e mi piace arrivarci in fretta.",
-        convince:"Praticità, velocità, risultati", esercizio:"Preparare più in fretta una bozza di offerta", attenzione:"Può saltare la verifica",
-        difesa:"Spingi per una prima versione subito, da migliorare dopo." },
+        convince:"Praticità, velocità, risultati", esercizio:"Preparare più in fretta una bozza di offerta", attenzione:"Può saltare la verifica" },
   END:{ nome:"Visionario",   frase:"Vedo il quadro d'insieme e mi piace costruirlo insieme alle persone.",
-        convince:"Relazioni, visione d'insieme", esercizio:"Immaginare un servizio futuro con un collega", attenzione:"Può trascurare i dati",
-        difesa:"Allarga lo sguardo: che cosa può diventare il cliente, e con chi." },
+        convince:"Relazioni, visione d'insieme", esercizio:"Immaginare un servizio futuro con un collega", attenzione:"Può trascurare i dati" },
   EFC:{ nome:"Guardiano",    frase:"Prima di cambiare voglio sapere che le persone sono al sicuro, un passo alla volta.",
-        convince:"Sicurezza delle persone, casi concreti passo per passo", esercizio:"Provare il semaforo dei dati su un caso reale", attenzione:"Può essere letto a torto come contrario",
-        difesa:"Chiedi chi rischia che cosa e proponi di provare su un caso concreto." },
+        convince:"Sicurezza delle persone, casi concreti passo per passo", esercizio:"Provare il semaforo dei dati su un caso reale", attenzione:"Può essere letto a torto come contrario" },
   ENC:{ nome:"Supereroe",    frase:"Se qualcuno ha un problema, mi muovo subito per aiutarlo.",
-        convince:"Aiutare gli altri, azione immediata", esercizio:"Risolvere il problema di un collega", attenzione:"Rischia il sovraccarico",
-        difesa:"Porta il problema concreto di una persona e proponi di risolverlo oggi." },
+        convince:"Aiutare gli altri, azione immediata", esercizio:"Risolvere il problema di un collega", attenzione:"Rischia il sovraccarico" },
   EFD:{ nome:"Saggio",       frase:"Cerco il senso umano delle cose e imparo dalle storie di chi c'è già passato.",
-        convince:"Senso umano, esperienza, metafore", esercizio:"Raccontare un caso passato e farlo sintetizzare all'AI", attenzione:"Può restare sul piano delle idee",
-        difesa:"Racconta un caso passato e chiedi che cosa insegna." }
+        convince:"Senso umano, esperienza, metafore", esercizio:"Raccontare un caso passato e farlo sintetizzare all'AI", attenzione:"Può restare sul piano delle idee" },
 };
 
 /* Esiti della fiducia nell'AI. */
@@ -1421,13 +1413,6 @@ function aiBoxHTML(fi){
     <div class="row seg" role="group" aria-labelledby="percQ">${Object.keys(PERCORSI).map(k => `<button class="btn alt" data-perc="${k}" aria-pressed="${k === perc}">${PERCORSI[k].nome}${k === fi.percorso ? `<small>suggerito</small>` : ""}</button>`).join("")}</div>
     <p class="perc-t">${esc(PERCORSI[perc].testo)}${perc !== fi.percorso ? " <span class=\"src\">(scelto da te)</span>" : ""}</p>`;
 }
-function ruoloHTML(st){
-  const key = S.scelto || st.codice, opp = codiceOpposto(key), P = PROFILI[opp];
-  return `<span class="eyebrow">Gioco di ruolo</span>
-    <h2>Nel gioco di ruolo interpreterai...</h2>
-    <p class="ruolo"><b>${P.nome}</b> <span class="src">${descriviCodice(opp)}</span></p>
-    <p>È il profilo opposto al tuo su tutti e tre gli assi. ${esc(P.difesa)}</p>`;
-}
 function semaforoHTML(){
   return `<span class="eyebrow">Prima di usare l'AI</span>
     <h2>Semaforo dei dati</h2>
@@ -1452,7 +1437,6 @@ function result(fromResume){
   bussola("Missione compiuta. Ecco i tuoi due esiti, separati.", "cheer", { side:"left", hop:!fromResume, p:"trofeo", f:"stelle" });
   show(`<section class="card" id="cartaBox">${cartaHTML(st)}</section>
     <section class="card ai-box" id="aiBox">${aiBoxHTML(fi)}</section>
-    <section class="card" id="ruoloBox">${ruoloHTML(st)}</section>
     <section class="card">${semaforoHTML()}</section>
     <section class="card" id="cuboBox"><span class="eyebrow">Gli 8 profili</span><h2>Dove si trova la tua carta</h2>${cube3dHTML(S.scelto || st.codice)}</section>
     <section class="card">
@@ -1478,7 +1462,6 @@ function result(fromResume){
     const focusK = document.activeElement && (document.activeElement.dataset.k || document.activeElement.dataset.ric);
     $("cartaBox").innerHTML = cartaHTML(st);
     if (cambiaProfilo){
-      $("ruoloBox").innerHTML = ruoloHTML(st);
       $("cuboBox").innerHTML = `<span class="eyebrow">Gli 8 profili</span><h2>Dove si trova la tua carta</h2>${cube3dHTML(S.scelto || st.codice)}`;
       initCube3d(S.scelto || st.codice);
     }
@@ -1539,7 +1522,6 @@ function method(){
         <li><span><b>Due opzioni con pari dignità</b>Ogni domanda di stile offre due modi di lavorare. Non c'è una risposta giusta, l'ordine è casuale e l'asse non si vede fino al risultato.</span></li>
         <li><span><b>Due scelte su tre</b>Su ogni asse vince il polo scelto almeno 2 volte su 3. Con 3 a 0 la tendenza è netta, con 2 a 1 è mista.</span></li>
         <li><span><b>Il profilo vicino</b>Se un asse è misto, il risultato mostra anche il profilo che si ottiene cambiando solo quell'asse.</span></li>
-        <li><span><b>Il profilo opposto</b>Nel gioco di ruolo interpreti il profilo opposto su tutti e tre gli assi.</span></li>
         <li><span><b>Un'ipotesi da discutere</b>Se non ti riconosci, puoi scegliere tu il profilo: la carta lo indica come «scelto da te».</span></li>
       </ol>
       <div class="tbl-wrap"><table>

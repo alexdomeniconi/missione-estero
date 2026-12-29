@@ -34,6 +34,7 @@ $html = @"
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>Missione estero</title>
+<meta name="claude:search" content="Trivia a scene in pixel art: un consulente, con un'assistente AI di nome Bussola, aiuta un'impresa inventata a entrare in un mercato estero. Si risponde a domande sul proprio stile di lavoro e si giudicano risposte dell'AI, con un cursore di sicurezza. Alla fine due esiti separati: profilo di stile tra otto e fiducia nell'AI. Quiz, gioco formativo, demo didattica.">
 <link rel="icon" href="data:,">
 <!-- File unico condivisibile, versione pixel art. Generato da crea-condivisibile.ps1: per modificarlo, cambia i file del progetto e rigeneralo. Demo didattica, casi e dati inventati. -->
 <style>

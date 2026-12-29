@@ -490,7 +490,6 @@ input[type=range].untouched{opacity:.6}
 .prove-list li.ko .pl-res{color:#7A5800}
 .pl-rule{font-size:.88rem; font-weight:700}
 .perc-t{font-weight:700}
-.ruolo{font-size:1.3rem; font-family:var(--f-display); font-weight:800; display:flex; gap:4px 10px; align-items:baseline; flex-wrap:wrap}
 
 /* Semaforo dei dati */
 .semaforo{list-style:none; margin:0; padding:0; display:grid; gap:10px}

@@ -549,13 +549,6 @@ function aiBoxHTML(fi){
     <div class="row seg" role="group" aria-labelledby="percQ">${Object.keys(PERCORSI).map(k => `<button class="btn alt" data-perc="${k}" aria-pressed="${k === perc}">${PERCORSI[k].nome}${k === fi.percorso ? `<small>suggerito</small>` : ""}</button>`).join("")}</div>
     <p class="perc-t">${esc(PERCORSI[perc].testo)}${perc !== fi.percorso ? " <span class=\"src\">(scelto da te)</span>" : ""}</p>`;
 }
-function ruoloHTML(st){
-  const key = S.scelto || st.codice, opp = codiceOpposto(key), P = PROFILI[opp];
-  return `<span class="eyebrow">Gioco di ruolo</span>
-    <h2>Nel gioco di ruolo interpreterai...</h2>
-    <p class="ruolo"><b>${P.nome}</b> <span class="src">${descriviCodice(opp)}</span></p>
-    <p>È il profilo opposto al tuo su tutti e tre gli assi. ${esc(P.difesa)}</p>`;
-}
 function semaforoHTML(){
   return `<span class="eyebrow">Prima di usare l'AI</span>
     <h2>Semaforo dei dati</h2>
@@ -580,7 +573,6 @@ function result(fromResume){
   bussola("Missione compiuta. Ecco i tuoi due esiti, separati.", "cheer", { side:"left", hop:!fromResume, p:"trofeo", f:"stelle" });
   show(`<section class="card" id="cartaBox">${cartaHTML(st)}</section>
     <section class="card ai-box" id="aiBox">${aiBoxHTML(fi)}</section>
-    <section class="card" id="ruoloBox">${ruoloHTML(st)}</section>
     <section class="card">${semaforoHTML()}</section>
     <section class="card" id="cuboBox"><span class="eyebrow">Gli 8 profili</span><h2>Dove si trova la tua carta</h2>${cube3dHTML(S.scelto || st.codice)}</section>
     <section class="card">
@@ -606,7 +598,6 @@ function result(fromResume){
     const focusK = document.activeElement && (document.activeElement.dataset.k || document.activeElement.dataset.ric);
     $("cartaBox").innerHTML = cartaHTML(st);
     if (cambiaProfilo){
-      $("ruoloBox").innerHTML = ruoloHTML(st);
       $("cuboBox").innerHTML = `<span class="eyebrow">Gli 8 profili</span><h2>Dove si trova la tua carta</h2>${cube3dHTML(S.scelto || st.codice)}`;
       initCube3d(S.scelto || st.codice);
     }
@@ -667,7 +658,6 @@ function method(){
         <li><span><b>Due opzioni con pari dignità</b>Ogni domanda di stile offre due modi di lavorare. Non c'è una risposta giusta, l'ordine è casuale e l'asse non si vede fino al risultato.</span></li>
         <li><span><b>Due scelte su tre</b>Su ogni asse vince il polo scelto almeno 2 volte su 3. Con 3 a 0 la tendenza è netta, con 2 a 1 è mista.</span></li>
         <li><span><b>Il profilo vicino</b>Se un asse è misto, il risultato mostra anche il profilo che si ottiene cambiando solo quell'asse.</span></li>
-        <li><span><b>Il profilo opposto</b>Nel gioco di ruolo interpreti il profilo opposto su tutti e tre gli assi.</span></li>
         <li><span><b>Un'ipotesi da discutere</b>Se non ti riconosci, puoi scegliere tu il profilo: la carta lo indica come «scelto da te».</span></li>
       </ol>
       <div class="tbl-wrap"><table>

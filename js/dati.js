@@ -152,29 +152,21 @@ const PROVE = [
 /* Gli 8 profili. Codice = Percezione (R/E) + Valutazione (F/N) + Azione (C/D). */
 const PROFILI = {
   RFC:{ nome:"Scienziato",   frase:"Mi convinco quando vedo i dati e un percorso chiaro da seguire.",
-        convince:"Vantaggi oggettivi, dati, percorso chiaro", esercizio:"Confrontare la stessa analisi con e senza AI", attenzione:"Può aspettare prove perfette",
-        difesa:"Chiedi dati e un confronto onesto prima di ogni passo." },
+        convince:"Vantaggi oggettivi, dati, percorso chiaro", esercizio:"Confrontare la stessa analisi con e senza AI", attenzione:"Può aspettare prove perfette" },
   RND:{ nome:"Inventore",    frase:"Mi piace provare strade nuove e immaginare che cosa potrà funzionare domani.",
-        convince:"Sperimentare, opportunità future", esercizio:"Costruire un nuovo flusso di ricerca", attenzione:"Può saltare la documentazione",
-        difesa:"Proponi di sperimentare in piccolo invece di aspettare la certezza." },
+        convince:"Sperimentare, opportunità future", esercizio:"Costruire un nuovo flusso di ricerca", attenzione:"Può saltare la documentazione" },
   RFD:{ nome:"Stratega",     frase:"Ho bisogno di tempo per capire dove porta una scelta nel lungo periodo.",
-        convince:"Senso di lungo periodo, tempo per analizzare", esercizio:"Scenari di ingresso in un mercato", attenzione:"Può rimandare la decisione",
-        difesa:"Riporta la discussione sul lungo periodo e chiedi il tempo per analizzare." },
+        convince:"Senso di lungo periodo, tempo per analizzare", esercizio:"Scenari di ingresso in un mercato", attenzione:"Può rimandare la decisione" },
   RNC:{ nome:"Realizzatore", frase:"Voglio risultati concreti e mi piace arrivarci in fretta.",
-        convince:"Praticità, velocità, risultati", esercizio:"Preparare più in fretta una bozza di offerta", attenzione:"Può saltare la verifica",
-        difesa:"Spingi per una prima versione subito, da migliorare dopo." },
+        convince:"Praticità, velocità, risultati", esercizio:"Preparare più in fretta una bozza di offerta", attenzione:"Può saltare la verifica" },
   END:{ nome:"Visionario",   frase:"Vedo il quadro d'insieme e mi piace costruirlo insieme alle persone.",
-        convince:"Relazioni, visione d'insieme", esercizio:"Immaginare un servizio futuro con un collega", attenzione:"Può trascurare i dati",
-        difesa:"Allarga lo sguardo: che cosa può diventare il cliente, e con chi." },
+        convince:"Relazioni, visione d'insieme", esercizio:"Immaginare un servizio futuro con un collega", attenzione:"Può trascurare i dati" },
   EFC:{ nome:"Guardiano",    frase:"Prima di cambiare voglio sapere che le persone sono al sicuro, un passo alla volta.",
-        convince:"Sicurezza delle persone, casi concreti passo per passo", esercizio:"Provare il semaforo dei dati su un caso reale", attenzione:"Può essere letto a torto come contrario",
-        difesa:"Chiedi chi rischia che cosa e proponi di provare su un caso concreto." },
+        convince:"Sicurezza delle persone, casi concreti passo per passo", esercizio:"Provare il semaforo dei dati su un caso reale", attenzione:"Può essere letto a torto come contrario" },
   ENC:{ nome:"Supereroe",    frase:"Se qualcuno ha un problema, mi muovo subito per aiutarlo.",
-        convince:"Aiutare gli altri, azione immediata", esercizio:"Risolvere il problema di un collega", attenzione:"Rischia il sovraccarico",
-        difesa:"Porta il problema concreto di una persona e proponi di risolverlo oggi." },
+        convince:"Aiutare gli altri, azione immediata", esercizio:"Risolvere il problema di un collega", attenzione:"Rischia il sovraccarico" },
   EFD:{ nome:"Saggio",       frase:"Cerco il senso umano delle cose e imparo dalle storie di chi c'è già passato.",
-        convince:"Senso umano, esperienza, metafore", esercizio:"Raccontare un caso passato e farlo sintetizzare all'AI", attenzione:"Può restare sul piano delle idee",
-        difesa:"Racconta un caso passato e chiedi che cosa insegna." }
+        convince:"Senso umano, esperienza, metafore", esercizio:"Raccontare un caso passato e farlo sintetizzare all'AI", attenzione:"Può restare sul piano delle idee" },
 };
 
 /* Esiti della fiducia nell'AI. */
