@@ -783,7 +783,7 @@ function result(fromResume){
     <section class="card" id="cuboBox"><span class="eyebrow">Gli 8 profili</span><h2>Dove si trova la tua carta</h2>${cube3dHTML(S.scelto || st.codice)}</section>
     <section class="card">
       <p class="src">La sintesi anonima contiene solo i tre assi, l'esito della fiducia e le prove corrette: nessun nome di profilo o di persona.</p>
-      <div class="row"><button class="btn" id="copia">Copia sintesi anonima</button><button class="btn alt" id="again">Rigioca</button><button class="btn alt" id="dirBtn">Vista direzione (dati di esempio)</button></div>
+      <div class="row"><button class="btn" id="copia">Copia sintesi anonima</button><button class="btn alt" id="again">Rigioca</button><button class="btn alt" id="dirBtn">Vista direzione</button></div>
       <p class="copia-msg" id="copiaMsg" role="status"></p>
       <pre class="copia-pre" id="copiaPre" hidden></pre>
       <p class="demo-note">Demo didattica, casi e dati inventati. <button class="link" id="how2">Come funziona</button></p>
