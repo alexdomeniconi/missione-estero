@@ -536,7 +536,7 @@ function cartaHTML(st){
         <div class="voti" role="img" aria-label="${x.voti} scelte su ${x.su}">${pips}<small>${x.voti} su ${x.su}</small></div>
       </div>`;
   };
-  return `<span class="eyebrow">Il tuo stile</span>
+  return `<h1 class="carta-t">Il tuo stile</h1>
     <div class="carta">
       <div class="carta-head"><h2>${P.nome}</h2>${tuo ? "" : `<span class="badge">scelto da te</span>`}</div>
       <p class="quote">«${esc(P.frase)}»</p>
