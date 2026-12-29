@@ -49,4 +49,4 @@ Le risposte restano in memoria nel browser: niente server, analytics, cookie o l
 
 Ispirato ai brain style di Six Seconds visti a lezione. Non è il test ufficiale e non è validato. Non va usato per valutare, selezionare o assegnare ruoli.
 
-Base tecnica: il progetto Roncucci di Alex Domeniconi.
+Progetto per la challenge Roncucci di Alex Domeniconi, Laura Bulzoni, Francesca Arcella e Vittorio Califano.

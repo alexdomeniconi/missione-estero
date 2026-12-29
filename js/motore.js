@@ -719,7 +719,7 @@ function method(){
 
     <section>
       <h2>Crediti</h2>
-      <p class="src">Base tecnica: il progetto Roncucci di ${CREDITI.autori.join(", ")}. Da lì vengono stile grafico, mascotte, animazioni, cubo dei profili e scena 3D.</p>
+      <p class="src">Progetto per la challenge Roncucci di ${CREDITI.autori.slice(0, -1).join(", ")} e ${CREDITI.autori[CREDITI.autori.length - 1]}.</p>
       <p class="src">Grafica 3D con three.js (licenza MIT). Font Baloo 2 e Nunito (SIL Open Font License), inclusi nei file del gioco.</p>
     </section>
     <button class="btn" id="backBtn">Torna al gioco</button>`, "method");
