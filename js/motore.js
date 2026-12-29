@@ -595,6 +595,8 @@ async function copiaTesto(txt){
     document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok;
   } catch (e) { return false; }
 }
+/* Dentro il visualizzatore di claude.ai i file si salvano solo con il permesso «downloads»; altrove si usa il download normale. */
+const DOWNLOADS = window.claude && typeof window.claude.use === "function" ? Promise.resolve(window.claude.use("downloads")).catch(() => null) : null;
 /* ---- Il tuo percorso: tre KPI del profilo. Compare solo dopo «Ti riconosci?» e non entra nella sintesi. ---- */
 const TACCHE = [1, 6, 12, 18, 24, 30, 36];
 const numKpi = (k, v) => { const n = String(v).replace(".", ","); return k.unita === "%" ? n + "%" : n + " " + k.unita; };
@@ -675,7 +677,8 @@ function percorsoHTML(st){
     <p class="perc-stato" id="percEcc"${eccezioneKpi(codice, mese) ? "" : " hidden"}>${eccezioneKpi(codice, mese)}</p>
     <div class="kpi-grid">${KPI[codice].map((k, i) => schedaKpiHTML(k, i, mese)).join("")}</div>
     <p class="src">Esempio: i punti di partenza sono inventati e gli obiettivi ai mesi 12 e 36 sono ipotesi. Il percorso mostrato vale se ogni obiettivo semestrale viene raggiunto. Nella scheda Excel il calcolo parte dai tuoi dati.</p>
-    <div class="row scarica"><button class="btn" id="scarica">Scarica la scheda personale</button><span class="src">Il file si crea sul tuo dispositivo. Nessuno lo riceve.</span></div>`;
+    <div class="row scarica"><button class="btn" id="scarica">Scarica la scheda personale</button><span class="src">Il file si crea sul tuo dispositivo. Nessuno lo riceve.</span></div>
+    <p class="src" id="scaricaMsg" role="status"></p>`;
 }
 /* Il cursore cambia solo numeri, punti e riga di stato: la sezione non si ridisegna. */
 function aggiornaPercorso(st){
@@ -693,7 +696,14 @@ function aggiornaPercorso(st){
 function legaPercorso(st){
   if (!S.confermato) return;
   $("meseR").addEventListener("input", e => { S.mese = +e.target.value; aggiornaPercorso(st); });
-  $("scarica").onclick = () => scaricaScheda(S.scelto || st.codice);
+  $("scarica").onclick = async () => {
+    const codice = S.scelto || st.codice;
+    if (!DOWNLOADS) return scaricaScheda(codice);   // pagina normale: download diretto
+    const dl = await DOWNLOADS, msg = $("scaricaMsg");
+    if (!dl){ msg.textContent = "Da qui il file non si può scaricare. Apri il gioco su https://alexdomeniconi.github.io/missione-estero/ e scaricalo da lì."; return; }
+    try { await dl.save({ filename:"missione-estero-scheda-personale.xlsx", data:creaScheda(codice) }); msg.textContent = ""; }
+    catch (e){ msg.textContent = e && e.code === "declined" ? "Download annullato." : "Il file non si è potuto salvare qui. Puoi scaricarlo da https://alexdomeniconi.github.io/missione-estero/"; }
+  };
 }
 
 /* ---- Vista direzione: schermata dimostrativa con soli totali aziendali inventati ---- */
