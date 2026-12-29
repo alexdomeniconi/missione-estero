@@ -537,7 +537,6 @@ function cartaHTML(st){
       </div>`;
   };
   return `<span class="eyebrow">Il tuo stile</span>
-    <h1 class="carta-t">Un'ipotesi da discutere</h1>
     <div class="carta">
       <div class="carta-head"><h2>${P.nome}</h2>${tuo ? "" : `<span class="badge">scelto da te</span>`}</div>
       <p class="quote">«${esc(P.frase)}»</p>
@@ -552,7 +551,7 @@ function cartaHTML(st){
     </div>
     <h3 id="ricQ">Ti riconosci?</h3>
     <div class="row seg" role="group" aria-labelledby="ricQ">${["Sì", "In parte", "No"].map(r => `<button class="btn alt" data-ric="${r}" aria-pressed="${S.riconosci === r}">${r}</button>`).join("")}</div>
-    ${S.riconosci && S.riconosci !== "Sì" ? `<p class="src" id="sceltaQ">In quale profilo ti riconosci di più? La carta si aggiorna.</p>
+    ${S.riconosci && S.riconosci !== "Sì" ? `<p class="ric-nota" id="sceltaQ">Parlane con il team e con HR. Nel frattempo puoi simulare il profilo che ritieni più adatto a te: scegline uno qui sotto e la carta si aggiorna.</p>
       <div class="prof-grid" role="group" aria-labelledby="sceltaQ">${Object.keys(PROFILI).map(k => `<button class="pg" data-k="${k}" aria-pressed="${k === key}"><b>${PROFILI[k].nome}</b><small>${descriviCodice(k)}</small></button>`).join("")}</div>` : ""}
     ${S.riconosci === "Sì" ? `<p class="src">Bene. Resta un'ipotesi: parlarne con il gruppo la rende più utile.</p>` : ""}`;
 }
@@ -667,7 +666,7 @@ function schedaKpiHTML(k, i, mese){
 }
 const eccezioneKpi = (codice, mese) => mese <= 6 && KPI[codice].some(k => k.fisso) ? "Fa eccezione la verifica delle bozze: vale dal primo mese." : "";
 function percorsoHTML(st){
-  if (!S.confermato) return `<p class="src percorso-attesa">Rispondi a «Ti riconosci?» per vedere il tuo percorso.</p>`;
+  if (!S.confermato) return `<p class="percorso-attesa">Rispondi a «Ti riconosci?» per vedere il tuo percorso.</p>`;
   const codice = S.scelto || st.codice, mese = S.mese;
   return `<span class="eyebrow">Il tuo percorso</span>
     <h2>Tre KPI per i prossimi 36 mesi</h2>

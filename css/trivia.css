@@ -573,7 +573,8 @@ body{color:var(--ink)}
    IL TUO PERCORSO (KPI) E VISTA DIREZIONE
    ===================================================================== */
 #percorsoBox{--c:var(--accent)}
-.percorso-attesa{margin:0; font-weight:700}
+.percorso-attesa{margin:0; font-size:1.15rem; font-weight:700; line-height:1.4; color:var(--ink)}
+.ric-nota{font-size:1rem; line-height:1.45; margin:.6rem 0}
 .mese-l{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px}
 .mese-l b{font-family:var(--f-display); font-size:1.2rem; color:var(--sky-lo)}
 .mese-r{accent-color:var(--accent)}
