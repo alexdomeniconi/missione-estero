@@ -203,5 +203,5 @@ const FRASI = {
 /* Crediti e testi della pagina "Come funziona". */
 const CREDITI = {
   autori:["Alex Domeniconi", "Laura Bulzoni", "Francesca Arcella", "Vittorio Califano"],
-  avviso:"Ispirato ai brain style di Six Seconds visti a lezione. Non è il test ufficiale e non è validato. Non va usato per valutare, selezionare o assegnare ruoli."
+  avviso:"Ispirato ai brain style di Six Seconds visti a lezione. Non è il test ufficiale e non è validato. Non va usato per valutare, selezionare o assegnare ruoli di lavoro. Il ruolo nel cambiamento è un suggerimento e puoi cambiarlo."
 };

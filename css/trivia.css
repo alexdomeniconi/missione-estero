@@ -630,3 +630,39 @@ input[type=range].mese-r{accent-color:var(--accent)}
 }
 .dir-svg{max-width:460px}
 .dir-svg .kg-t{font-size:9px} .dir-svg .kg-v{font-size:10px}
+
+/* ===== IL TUO RUOLO NEL CAMBIAMENTO (finestra) ===== */
+.dlg{box-sizing:border-box; width:min(640px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); padding:0; border:2.5px solid var(--ink); border-radius:18px; background:var(--card); color:var(--ink); box-shadow:0 8px 0 rgba(0,0,0,.25); overflow:hidden}
+.dlg::backdrop{background:rgba(30,22,44,.62)}
+.dlg[open]{animation:dlgIn .18s ease-out}
+@keyframes dlgIn{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+.dlg-in{display:flex; flex-direction:column; max-height:calc(100dvh - 30px)}
+.dlg-corpo{overflow-y:auto; overscroll-behavior:contain; padding:18px 22px 10px; display:flex; flex-direction:column; gap:10px; min-height:0}
+.dlg-corpo h2{font-size:1.7rem; line-height:1.15; margin:0}
+.dlg-corpo h3{font-family:var(--f-display); font-size:1rem; margin:0 0 2px}
+.dlg-corpo p{margin:0; line-height:1.42}
+.dlg-prof{font-weight:800; color:var(--ink-2)}
+.dlg-piede{padding:10px 22px 16px; border-top:1.5px solid var(--line); display:flex; justify-content:flex-end; background:var(--card)}
+.fasi-box{background:var(--card-2); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:6px}
+.fasi{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; align-items:center; gap:4px 0; font-weight:700; font-size:.92rem}
+.fasi li{display:flex; align-items:center}
+.fasi .fase{display:inline-flex; align-items:center; padding:3px 8px; border-radius:8px}
+.fasi li + li::before{content:"→"; margin:0 2px; color:var(--ink-2); font-weight:800}
+.fasi li.tua .fase{background:var(--ink); color:#fff}
+.fasi .tu{margin-left:6px; background:var(--gold); color:var(--ink); border-radius:6px; padding:0 6px; font-size:.75rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em}
+.fasi-ritorno{font-size:.82rem; color:var(--ink-2); font-weight:700}
+.fase-tua{font-size:.95rem}
+.ruolo-nota{border-left:4px solid var(--gold-d); padding-left:10px; font-size:.95rem}
+.kpi-ruolo{align-self:flex-start; background:var(--gold); color:var(--ink); border:2px solid var(--ink); border-radius:8px; padding:1px 8px; font-weight:800; font-size:.78rem}
+@media (max-width:560px){
+  .dlg{width:calc(100vw - 12px); max-height:calc(100dvh - 12px)}
+  .dlg-in{max-height:calc(100dvh - 18px)}
+  .dlg-corpo{padding:14px 14px 8px}
+  .dlg-piede{padding:8px 14px 12px}
+  .dlg-piede .btn{width:100%}
+  .fasi{flex-direction:column; align-items:stretch}
+  .fasi li::before, .fasi li + li::before{content:"↓"; width:1.1em; margin:0 4px 0 0; text-align:center}
+  .fasi li:first-child::before{content:""}
+  .fasi .fase{flex:1}
+}
+@media (prefers-reduced-motion: reduce){ .dlg[open]{animation:none} }

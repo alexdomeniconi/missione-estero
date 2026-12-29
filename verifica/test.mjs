@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const ctx = vm.createContext({ TextEncoder });
-for (const f of ["js/dati.js", "js/calcolo.js", "js/kpi.js", "js/scheda.js", "js/direzione.js"]) vm.runInContext(readFileSync(new URL("../" + f, import.meta.url), "utf8"), ctx, { filename: f });
+for (const f of ["js/dati.js", "js/calcolo.js", "js/kpi.js", "js/ruoli.js", "js/scheda.js", "js/direzione.js"]) vm.runInContext(readFileSync(new URL("../" + f, import.meta.url), "utf8"), ctx, { filename: f });
 const run = code => vm.runInContext(code, ctx);
 const { calcolaStile, calcolaFiducia } = { calcolaStile: run("calcolaStile"), calcolaFiducia: run("calcolaFiducia") };
 const PROFILI = run("PROFILI");
@@ -100,6 +100,40 @@ DIREZIONE.misure.forEach((x, i) => check(statoDirezione(i, 8) === "nascosto" && 
 [[0, 58, "linea"], [1, 50, "linea"], [2, 42, "causa"]].forEach(([i, q, s]) => check(quotaDirezione(i, 12) === q && statoDirezione(i, 12) === s, `mese 12, ${DIREZIONE.misure[i].nome}: atteso ${q} e ${s}, ottenuto ${quotaDirezione(i, 12)} e ${statoDirezione(i, 12)}`));
 DIREZIONE.misure.forEach((x, i) => check(quotaDirezione(i, 36) === 82 && statoDirezione(i, 36) === "linea", `mese 36, ${x.nome}: 82 e linea`));
 console.log("   serie, anonimato e stati controllati");
+
+console.log("\n5) Ruoli nel cambiamento");
+{
+  const RUOLI = run("RUOLI"), FASI = run("FASI"), KPI = run("KPI"), codiceOpposto = run("codiceOpposto");
+  const codiciR = Object.keys(RUOLI).sort().join(), codiciP = Object.keys(PROFILI).sort().join();
+  check(codiciR === codiciP, `codici di RUOLI (${codiciR}) diversi da PROFILI (${codiciP})`);
+  const CAMPI = ["ruolo", "forza", "pratica", "fa", "inizia", "senza", "coppia"];
+  for (const [k, r] of Object.entries(RUOLI)){
+    CAMPI.forEach(c => check(typeof r[c] === "string" && r[c].trim().length > 0, `${k}: campo ${c} vuoto`));
+    check(Number.isInteger(r.fase) && FASI[r.fase], `${k}: fase non valida`);
+    check(r.nota === undefined || (typeof r.nota === "string" && r.nota.trim()), `${k}: nota presente ma vuota`);
+    check(!/assegnat/i.test(Object.values(r).join(" ")), `${k}: il ruolo non va mai detto «assegnato»`);
+  }
+  check(FASI.map(f => f.nome).join() === "Diagnosi,Analisi,Feedback,Azione,Valutazione", "fasi della ricerca-azione: nomi o ordine diversi");
+  // tabella attesa, scritta a mano dal brief
+  const PER_FASE = { Diagnosi:["Guardiano", "Saggio"], Analisi:["Stratega"], Feedback:["Visionario"], Azione:["Inventore", "Realizzatore", "Supereroe"], Valutazione:["Scienziato"] };
+  for (const [fase, nomi] of Object.entries(PER_FASE)){
+    const trovati = Object.entries(RUOLI).filter(([, r]) => FASI[r.fase].nome === fase).map(([k]) => nome(k)).sort().join();
+    check(trovati === [...nomi].sort().join(), `fase ${fase}: attesi ${nomi.join(", ")}, trovati ${trovati}`);
+  }
+  const KPI_RUOLO = { Guardiano:"Segnalazioni con risposta", Saggio:"Casi raccontati e sintetizzati", Stratega:"Decisioni preparate con scenari AI", Visionario:"Sessioni di ideazione con l'AI", Inventore:"Flussi riusati dai colleghi", Realizzatore:"Bozze approvate alla prima revisione", Supereroe:"Colleghi autonomi", Scienziato:"Tempo risparmiato" };
+  for (const [k, r] of Object.entries(RUOLI)){
+    const kp = KPI[k] && KPI[k][r.kpi];
+    check(Number.isInteger(r.kpi) && kp, `${k}: kpi ${r.kpi} non esiste`);
+    check(kp && kp.titolo === KPI_RUOLO[nome(k)], `${nome(k)}: KPI del ruolo atteso «${KPI_RUOLO[nome(k)]}», trovato «${kp && kp.titolo}»`);
+    const opp = nome(codiceOpposto(k));
+    check(opp === OPPOSTI[nome(k)] && r.coppia.includes(opp), `${nome(k)}: «coppia» deve nominare l'opposto ${OPPOSTI[nome(k)]}`);
+  }
+  // il ruolo non finisce nella scheda Excel
+  const creaScheda = run("creaScheda"), zip = new TextDecoder().decode(creaScheda("RFC"));
+  for (const r of Object.values(RUOLI)) check(!zip.includes(r.ruolo), `la scheda Excel contiene il ruolo «${r.ruolo}»`);
+  check(!/ricerca-azione|ruolo nel cambiamento/i.test(zip), "la scheda Excel parla di ruoli o fasi");
+  console.log("   campi, fasi, KPI e coppie controllati");
+}
 
 console.log(`\n${ok} controlli superati, ${ko} falliti.`);
 process.exit(ko ? 1 : 0);

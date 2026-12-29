@@ -651,6 +651,42 @@ input[type=range].mese-r{accent-color:var(--accent)}
 .dir-svg{max-width:460px}
 .dir-svg .kg-t{font-size:9px} .dir-svg .kg-v{font-size:10px}
 
+/* ===== IL TUO RUOLO NEL CAMBIAMENTO (finestra) ===== */
+.dlg{box-sizing:border-box; width:min(640px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); padding:0; border:2.5px solid var(--ink); border-radius:18px; background:var(--card); color:var(--ink); box-shadow:0 8px 0 rgba(0,0,0,.25); overflow:hidden}
+.dlg::backdrop{background:rgba(30,22,44,.62)}
+.dlg[open]{animation:dlgIn .18s ease-out}
+@keyframes dlgIn{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+.dlg-in{display:flex; flex-direction:column; max-height:calc(100dvh - 30px)}
+.dlg-corpo{overflow-y:auto; overscroll-behavior:contain; padding:18px 22px 10px; display:flex; flex-direction:column; gap:10px; min-height:0}
+.dlg-corpo h2{font-size:1.7rem; line-height:1.15; margin:0}
+.dlg-corpo h3{font-family:var(--f-display); font-size:1rem; margin:0 0 2px}
+.dlg-corpo p{margin:0; line-height:1.42}
+.dlg-prof{font-weight:800; color:var(--ink-2)}
+.dlg-piede{padding:10px 22px 16px; border-top:1.5px solid var(--line); display:flex; justify-content:flex-end; background:var(--card)}
+.fasi-box{background:var(--card-2); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:6px}
+.fasi{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; align-items:center; gap:4px 0; font-weight:700; font-size:.92rem}
+.fasi li{display:flex; align-items:center}
+.fasi .fase{display:inline-flex; align-items:center; padding:3px 8px; border-radius:8px}
+.fasi li + li::before{content:"→"; margin:0 2px; color:var(--ink-2); font-weight:800}
+.fasi li.tua .fase{background:var(--ink); color:#fff}
+.fasi .tu{margin-left:6px; background:var(--gold); color:var(--ink); border-radius:6px; padding:0 6px; font-size:.75rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em}
+.fasi-ritorno{font-size:.82rem; color:var(--ink-2); font-weight:700}
+.fase-tua{font-size:.95rem}
+.ruolo-nota{border-left:4px solid var(--gold-d); padding-left:10px; font-size:.95rem}
+.kpi-ruolo{align-self:flex-start; background:var(--gold); color:var(--ink); border:2px solid var(--ink); border-radius:8px; padding:1px 8px; font-weight:800; font-size:.78rem}
+@media (max-width:560px){
+  .dlg{width:calc(100vw - 12px); max-height:calc(100dvh - 12px)}
+  .dlg-in{max-height:calc(100dvh - 18px)}
+  .dlg-corpo{padding:14px 14px 8px}
+  .dlg-piede{padding:8px 14px 12px}
+  .dlg-piede .btn{width:100%}
+  .fasi{flex-direction:column; align-items:stretch}
+  .fasi li::before, .fasi li + li::before{content:"↓"; width:1.1em; margin:0 4px 0 0; text-align:center}
+  .fasi li:first-child::before{content:""}
+  .fasi .fase{flex:1}
+}
+@media (prefers-reduced-motion: reduce){ .dlg[open]{animation:none} }
+
 /* =====================================================================
    TRIVIA IN 3D (solo grafica): le tele di js/trivia-3d.js prendono il
    posto della pixel art di Bussola e del porto. L'SVG di Bussola resta al
@@ -921,7 +957,7 @@ const FRASI = {
 /* Crediti e testi della pagina "Come funziona". */
 const CREDITI = {
   autori:["Alex Domeniconi", "Laura Bulzoni", "Francesca Arcella", "Vittorio Califano"],
-  avviso:"Ispirato ai brain style di Six Seconds visti a lezione. Non è il test ufficiale e non è validato. Non va usato per valutare, selezionare o assegnare ruoli."
+  avviso:"Ispirato ai brain style di Six Seconds visti a lezione. Non è il test ufficiale e non è validato. Non va usato per valutare, selezionare o assegnare ruoli di lavoro. Il ruolo nel cambiamento è un suggerimento e puoi cambiarlo."
 };
 
 </script>
@@ -1087,6 +1123,66 @@ function testoBenchmark(k, v){
 }
 /* Prossima revisione semestrale: 6, 12, 18, 24, 30, 36. */
 function prossimaRevisione(mese){ return Math.min(36, Math.max(6, Math.ceil(mese / 6) * 6)); }
+
+</script>
+<script>
+/* =====================================================================
+   MISSIONE ESTERO: IL CONTRIBUTO DI OGNI PROFILO AL CAMBIAMENTO
+   Le cinque fasi sono quelle della ricerca-azione. L'abbinamento tra fasi
+   e profili è una proposta del gruppo: un suggerimento, non un incarico.
+   ===================================================================== */
+const FASI = [
+  { nome:"Diagnosi",    testo:"Si ascoltano le persone: bisogni, dubbi, esperienze." },
+  { nome:"Analisi",     testo:"Si scelgono i problemi principali e le azioni possibili." },
+  { nome:"Feedback",    testo:"Si condivide con tutti che cosa è emerso." },
+  { nome:"Azione",      testo:"Si provano le azioni scelte su lavori veri." },
+  { nome:"Valutazione", testo:"Si confronta il prima con il dopo e si riparte." }
+];
+/* forza = che cosa ha di prezioso; fa = il contributo; pratica = che cosa fa in quella fase.
+   fase = indice in FASI; kpi = indice in KPI[codice] del KPI in cui il contributo si vede. */
+const RUOLI = {
+  EFC:{ ruolo:"Dai voce ai dubbi", fase:0, kpi:2,
+        forza:"Noti i rischi prima degli altri e ti sta a cuore la sicurezza delle persone.",
+        pratica:"Fai brevi colloqui con i colleghi e raccogli dubbi e bisogni, senza riportare i nomi.",
+        fa:"Raccogli le preoccupazioni dei colleghi e aiuti a trasformarle in regole utili.", inizia:"Prova il semaforo dei dati su un caso reale e segnala che cosa non è chiaro.",
+        senza:"I dubbi restano nascosti e diventano resistenza.", coppia:"Tu fai emergere i rischi, l'Inventore cerca nuove soluzioni." },
+  EFD:{ ruolo:"Porti l'esperienza", fase:0, kpi:0,
+        forza:"Hai memoria, ascolto e senso umano: sai leggere le situazioni.",
+        pratica:"Racconti casi passati e aiuti a capire che cosa conservare del modo di lavorare di oggi.",
+        fa:"Racconti come si è lavorato finora e che cosa vale la pena conservare.", inizia:"Racconta a un collega un progetto passato: che cosa ha funzionato e che cosa no.",
+        senza:"Si riparte da zero e si ripetono errori già visti.", coppia:"Tu porti le lezioni del passato, il Realizzatore le usa nei lavori di oggi." },
+  RFD:{ ruolo:"Scegli le priorità", fase:1, kpi:0,
+        forza:"Vedi lontano e sai collegare una scelta alle sue conseguenze.",
+        pratica:"Guidi l'incontro in cui si scelgono al massimo due problemi da affrontare.",
+        fa:"Distingui i problemi principali da quelli secondari e colleghi le azioni al lungo periodo.", inizia:"Prendi tre problemi emersi e scrivi quale affronteresti per primo e perché.",
+        senza:"Si prova a fare tutto insieme e ci si disperde.", coppia:"Tu scegli dove andare, il Supereroe aiuta le persone ad arrivarci." },
+  END:{ ruolo:"Condividi e dai un senso comune", fase:2, kpi:0,
+        forza:"Vedi il quadro d'insieme e sai coinvolgere le persone.",
+        pratica:"Conduci l'incontro con tutti: racconti che cosa è emerso e raccogli le reazioni.",
+        fa:"Riporti a tutti che cosa è emerso e coinvolgi i colleghi nelle scelte.", inizia:"Organizza un incontro breve: che cosa abbiamo capito, che cosa proviamo adesso.",
+        senza:"Le persone subiscono scelte che non capiscono.", coppia:"Tu dai senso ai dati, lo Scienziato rende credibile il racconto." },
+  RND:{ ruolo:"Provi strade nuove", fase:3, kpi:1,
+        forza:"La curiosità ti fa trovare possibilità dove gli altri vedono abitudini.",
+        pratica:"Proponi un modo nuovo di usare l'AI e lo provi su un progetto vero, in coppia con un collega.",
+        fa:"Sperimenti usi dell'AI che nessuno ha ancora tentato.", inizia:"Scegli un'attività lenta, prova un modo nuovo e scrivi una pagina su com'è andata.",
+        senza:"Si usa l'AI solo per fare le stesse cose di prima.", coppia:"Tu cerchi nuove soluzioni, il Guardiano fa emergere i rischi." },
+  RNC:{ ruolo:"Porti a termine", fase:3, kpi:1,
+        forza:"Vai al concreto, in fretta: con te le idee diventano risultati.",
+        pratica:"Porti a termine un lavoro vero con l'AI, in coppia con un collega, e lo fai verificare prima di consegnarlo.",
+        fa:"Trasformi una prova in un lavoro finito e verificato.", inizia:"Parti da un'offerta reale da consegnare.",
+        senza:"Le prove restano prove e non cambiano il lavoro.", coppia:"Tu lavori sui progetti di oggi, il Saggio porta le lezioni del passato." },
+  ENC:{ ruolo:"Rendi autonomi i colleghi", fase:3, kpi:1,
+        forza:"Ti muovi subito quando qualcuno ha bisogno.",
+        pratica:"Affianchi un collega alla volta su un problema vero, finché fa da solo.",
+        fa:"Affianchi chi è in difficoltà finché riesce a fare da solo.", inizia:"Aiuta un collega su un problema vero e fissa prima quante ore dedicargli.",
+        senza:"L'AI resta a chi la sa già usare.", coppia:"Tu aiuti le persone ad arrivare, lo Stratega sceglie dove andare." },
+  RFC:{ ruolo:"Confronti prima e dopo", fase:4, kpi:1,
+        forza:"La precisione è il tuo punto fermo: ti fidi dei fatti, non delle impressioni.",
+        pratica:"Prepari il confronto prima e dopo e porti al gruppo i risultati, solo in totale.",
+        fa:"Misuri che cosa è cambiato davvero e dici anche che cosa non ha funzionato.", inizia:"Misura oggi quanto dura un'analisi: servirà come punto di partenza.",
+        senza:"Si va avanti a impressioni, senza sapere se funziona.", coppia:"Tu rendi credibile il racconto, il Visionario dà senso ai dati.",
+        nota:"Guidi la valutazione, ma misuri già durante la diagnosi: senza un punto di partenza non c'è confronto." }
+};
 
 </script>
 <script>
@@ -1814,7 +1910,47 @@ function cartaHTML(st){
     <div class="row seg" role="group" aria-labelledby="ricQ">${["Sì", "In parte", "No"].map(r => `<button class="btn alt" data-ric="${r}" aria-pressed="${S.riconosci === r}">${r}</button>`).join("")}</div>
     ${S.riconosci && S.riconosci !== "Sì" ? `<p class="ric-nota" id="sceltaQ">Parlane con il team e con HR. Nel frattempo puoi simulare il profilo che ritieni più adatto a te: scegline uno qui sotto e la carta si aggiorna.</p>
       <div class="prof-grid" role="group" aria-labelledby="sceltaQ">${Object.keys(PROFILI).map(k => `<button class="pg" data-k="${k}" aria-pressed="${k === key}"><b>${PROFILI[k].nome}</b><small>${descriviCodice(k)}</small></button>`).join("")}</div>` : ""}
-    ${S.riconosci === "Sì" ? `<p class="ric-nota">Bene. Parlane comunque con il team e con HR: confrontarti con loro rende il profilo più utile.</p>` : ""}`;
+    ${S.riconosci === "Sì" ? `<p class="ric-nota">Bene. Parlane comunque con il team e con HR: confrontarti con loro rende il profilo più utile.</p>` : ""}
+    ${S.confermato ? `<div class="row"><button class="btn" id="ruoloBtn" aria-haspopup="dialog">Il tuo ruolo nel cambiamento</button></div>` : ""}`;
+}
+/* ---- Il tuo ruolo nel cambiamento: finestra aperta solo dal pulsante. Dipende solo dal profilo. ---- */
+function ruoloHTML(codice){
+  const r = RUOLI[codice], opp = codiceOpposto(codice), f = FASI[r.fase];
+  const fasi = FASI.map((x, i) => `<li class="${i === r.fase ? "tua" : ""}"${i === r.fase ? ` aria-current="step"` : ""}><span class="fase">${esc(x.nome)}${i === r.fase ? ` <span class="tu">Tu</span>` : ""}</span></li>`).join("");
+  return `<div class="dlg-in">
+    <div class="dlg-corpo">
+      <span class="eyebrow">Il tuo ruolo nel cambiamento</span>
+      <p class="dlg-prof">${esc(PROFILI[codice].nome)}</p>
+      <h2 id="ruoloT">${esc(r.ruolo)}</h2>
+      <div><h3>La tua forza</h3><p>${esc(r.forza)}</p></div>
+      <div class="fasi-box">
+        <h3>Le cinque fasi della ricerca-azione</h3>
+        <ol class="fasi" aria-label="Fasi, in ordine; dopo la Valutazione si torna alla Diagnosi">${fasi}</ol>
+        <p class="fasi-ritorno" aria-hidden="true">↺ dalla Valutazione si torna alla Diagnosi</p>
+        <p class="fase-tua"><b>${esc(f.nome)}.</b> ${esc(f.testo)}</p>
+      </div>
+      <div><h3>Che cosa puoi fare</h3><p>${esc(r.fa)} ${esc(r.pratica)}</p></div>
+      <div><h3>Inizia da qui</h3><p>${esc(r.inizia)}</p></div>
+      <div><h3>Lavora con</h3><p><b>${esc(PROFILI[opp].nome)}.</b> ${esc(r.coppia)}</p></div>
+      ${r.nota ? `<p class="ruolo-nota">${esc(r.nota)}</p>` : ""}
+      <p class="src">È un suggerimento, non un incarico: puoi dare una mano anche in altre fasi.</p>
+    </div>
+    <div class="dlg-piede"><button class="btn" id="ruoloChiudi">Chiudi</button></div>
+  </div>`;
+}
+function apriRuolo(codice){
+  const d = $("ruoloDlg"), sc = $("screen"), y = sc ? sc.scrollTop : 0, yw = window.scrollY;
+  d.innerHTML = ruoloHTML(codice);
+  $("ruoloChiudi").onclick = () => d.close();
+  d.onclick = e => { if (e.target === d) d.close(); };   // clic sullo sfondo, fuori dal riquadro
+  d.onclose = () => {
+    const b = $("ruoloBtn"); if (b) b.focus({ preventScroll:true });
+    if (sc) sc.scrollTop = y; window.scrollTo(window.scrollX, yw);   // la pagina resta dov'era
+  };
+  d.showModal();
+  d.querySelector(".dlg-corpo").scrollTop = 0;
+  $("ruoloChiudi").focus({ preventScroll:true });
+  if (sc) sc.scrollTop = y;
 }
 function aiBoxHTML(fi){
   const perc = S.percorso || fi.percorso;
@@ -1903,11 +2039,12 @@ function graficoKpi(k, i, mese){
       <circle id="kpiDot${i}" r="4.5" cx="${p === null ? -20 : gkX(mese).toFixed(1)}" cy="${p === null ? -20 : y(p).toFixed(1)}" class="kg-dot"${p === null ? ` visibility="hidden"` : ""}/>
     </svg>`;
 }
-function schedaKpiHTML(k, i, mese){
+function schedaKpiHTML(k, i, mese, ruolo){
   const b = benchmarkKpi(k, mese);
   const extra = [k.giu ? "meglio se basso" : "", k.fisso ? "fisso dal mese 1" : ""].filter(Boolean).join(" · ");
   return `<article class="kpi-card">
       <span class="eyebrow">${KPI_TIPI[i]}</span>
+      ${ruolo ? `<span class="kpi-ruolo">Qui si vede il tuo ruolo</span>` : ""}
       <h3>${esc(k.titolo)}</h3>
       <div class="kpi-num"><span class="src">Benchmark del mese</span><b id="kpiV${i}">${b === null ? "Si misura" : esc(testoBenchmark(k, b))}</b></div>
       ${graficoKpi(k, i, mese)}
@@ -1935,7 +2072,7 @@ function percorsoHTML(st){
     ${cursoreMesiHTML("meseR", mese)}
     <p class="perc-stato" id="percStato" aria-live="polite">${statoPercorso(mese)}</p>
     <p class="perc-stato" id="percEcc"${eccezioneKpi(codice, mese) ? "" : " hidden"}>${eccezioneKpi(codice, mese)}</p>
-    <div class="kpi-grid">${KPI[codice].map((k, i) => schedaKpiHTML(k, i, mese)).join("")}</div>
+    <div class="kpi-grid">${KPI[codice].map((k, i) => schedaKpiHTML(k, i, mese, i === RUOLI[codice].kpi)).join("")}</div>
     <p class="src">Esempio: i punti di partenza sono inventati e gli obiettivi ai mesi 12 e 36 sono ipotesi. Il percorso mostrato vale se ogni obiettivo semestrale viene raggiunto. Nella scheda Excel il calcolo parte dai tuoi dati.</p>
     <div class="row scarica"><button class="btn" id="scarica">Scarica la scheda personale</button><span class="src">Il file si crea sul tuo dispositivo. Nessuno lo riceve.</span></div>
     <p class="src" id="scaricaMsg" role="status"></p>`;
@@ -2057,7 +2194,8 @@ function result(fromResume){
       <p class="copia-msg" id="copiaMsg" role="status"></p>
       <pre class="copia-pre" id="copiaPre" hidden></pre>
       <p class="demo-note">Demo didattica, casi e dati inventati. <button class="link" id="how2">Come funziona</button></p>
-    </section>`, "result", true);
+    </section>
+    <dialog class="dlg" id="ruoloDlg" aria-labelledby="ruoloT"></dialog>`, "result", true);
   initCube3d(S.scelto || st.codice);
   const legaCarta = () => {
     document.querySelectorAll("[data-ric]").forEach(b => b.onclick = () => {
@@ -2067,6 +2205,7 @@ function result(fromResume){
       else S.confermato = false;   // «In parte» o «No»: si conferma cliccando uno degli otto profili
       aggiornaCarta(prima !== S.scelto);   // con «Sì» la carta torna al profilo calcolato: anche il cubo
     });
+    if ($("ruoloBtn")) $("ruoloBtn").onclick = () => apriRuolo(S.scelto || st.codice);
     document.querySelectorAll(".pg").forEach(b => b.onclick = () => {
       const prima = S.scelto;
       S.scelto = b.dataset.k === st.codice ? null : b.dataset.k;
@@ -2116,6 +2255,9 @@ function method(){
   const back = ["method", "direzione"].includes(S.screen) ? S.back : S.screen;
   S.back = back; S.screen = "method";
   const finita = back === "result";
+  const avviso = finita ? CREDITI.avviso : CREDITI.avviso.replace(/\s*Il ruolo nel cambiamento[^]*$/, "");   // prima della fine niente ruoli nel cambiamento
+  const righeRuoli = Object.keys(RUOLI).map(k => [k, RUOLI[k]]).sort((a, b) => a[1].fase - b[1].fase)
+    .map(([k, r]) => `<tr><td>${esc(FASI[r.fase].nome)}</td><td><b>${esc(PROFILI[k].nome)}</b></td><td>${esc(r.ruolo)}</td><td>${esc(r.senza)}</td></tr>`).join("");
   bussola("Qui ti mostro come funziona il gioco: punteggi, privacy e limiti.", "think", { side:"right", p:"libro", f:"lampadina" });
   const righeProfili = Object.entries(PROFILI).map(([k, p]) => `<tr><td class="c">${k.split("").join(" ")}</td><td><b>${p.nome}</b></td><td>${esc(p.convince)}</td><td>${esc(p.esercizio)}</td><td>${esc(p.attenzione)}</td></tr>`).join("");
   const elencoDomande = finita
@@ -2130,7 +2272,7 @@ function method(){
     : `<p class="src">L'elenco delle domande con il loro asse, e la soluzione delle prove, si vede a fine partita: prima toglierebbe la sorpresa e potrebbe orientare le risposte.</p>`;
   show(`<span class="eyebrow">Dietro le quinte</span>
     <h1>Come funziona</h1>
-    <p class="avviso">${esc(CREDITI.avviso)}</p>
+    <p class="avviso">${esc(avviso)}</p>
     <p class="muted">Cinque scene con un cliente inventato, ${CLIENTE.nome}. Nove domande sul tuo stile e cinque prove con l'AI. Alla fine due esiti separati: non si sommano mai in un voto, e nessuno stile è «più bravo» con l'AI.</p>
 
     <section>
@@ -2165,6 +2307,16 @@ function method(){
     </section>
 
     ${finita ? `<section>
+      <h2>I ruoli nel cambiamento</h2>
+      <p class="muted">Il percorso segue la ricerca-azione: prima si ascoltano le persone, poi si agisce, e il ciclo si ripete.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Fase</th><th>Profilo</th><th>Ruolo</th><th>Che cosa succede se manca</th></tr></thead>
+        <tbody>${righeRuoli}</tbody>
+      </table></div>
+      <p class="src">L'abbinamento tra fasi e brain style è una proposta del gruppo, non una teoria. Se manca un profilo, il gruppo decide chi ne copre il ruolo.</p>
+    </section>
+
+    <section>
       <h2>Il percorso e i KPI</h2>
       <ul class="list">
         <li>Per ogni profilo ci sono tre KPI: uso dell'AI, qualità dei risultati e il punto di attenzione del profilo.</li>
@@ -2191,7 +2343,7 @@ function method(){
     <section>
       <h2>Limiti</h2>
       <ul class="list">
-        <li>${esc(CREDITI.avviso)}</li>
+        <li>${esc(avviso)}</li>
         <li>Tre domande per asse sono poche: una sola risposta può spostare il profilo. Per questo il risultato è un'ipotesi e mostra i profili vicini.</li>
         <li>La scelta tra due opzioni semplifica: nella realtà si usano entrambi i modi, a seconda della situazione.</li>
         <li>Le cinque prove sono casi inventati e brevi. L'esito della fiducia dipende anche da come usi il cursore.</li>

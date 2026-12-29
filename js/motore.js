@@ -553,7 +553,47 @@ function cartaHTML(st){
     <div class="row seg" role="group" aria-labelledby="ricQ">${["Sì", "In parte", "No"].map(r => `<button class="btn alt" data-ric="${r}" aria-pressed="${S.riconosci === r}">${r}</button>`).join("")}</div>
     ${S.riconosci && S.riconosci !== "Sì" ? `<p class="ric-nota" id="sceltaQ">Parlane con il team e con HR. Nel frattempo puoi simulare il profilo che ritieni più adatto a te: scegline uno qui sotto e la carta si aggiorna.</p>
       <div class="prof-grid" role="group" aria-labelledby="sceltaQ">${Object.keys(PROFILI).map(k => `<button class="pg" data-k="${k}" aria-pressed="${k === key}"><b>${PROFILI[k].nome}</b><small>${descriviCodice(k)}</small></button>`).join("")}</div>` : ""}
-    ${S.riconosci === "Sì" ? `<p class="ric-nota">Bene. Parlane comunque con il team e con HR: confrontarti con loro rende il profilo più utile.</p>` : ""}`;
+    ${S.riconosci === "Sì" ? `<p class="ric-nota">Bene. Parlane comunque con il team e con HR: confrontarti con loro rende il profilo più utile.</p>` : ""}
+    ${S.confermato ? `<div class="row"><button class="btn" id="ruoloBtn" aria-haspopup="dialog">Il tuo ruolo nel cambiamento</button></div>` : ""}`;
+}
+/* ---- Il tuo ruolo nel cambiamento: finestra aperta solo dal pulsante. Dipende solo dal profilo. ---- */
+function ruoloHTML(codice){
+  const r = RUOLI[codice], opp = codiceOpposto(codice), f = FASI[r.fase];
+  const fasi = FASI.map((x, i) => `<li class="${i === r.fase ? "tua" : ""}"${i === r.fase ? ` aria-current="step"` : ""}><span class="fase">${esc(x.nome)}${i === r.fase ? ` <span class="tu">Tu</span>` : ""}</span></li>`).join("");
+  return `<div class="dlg-in">
+    <div class="dlg-corpo">
+      <span class="eyebrow">Il tuo ruolo nel cambiamento</span>
+      <p class="dlg-prof">${esc(PROFILI[codice].nome)}</p>
+      <h2 id="ruoloT">${esc(r.ruolo)}</h2>
+      <div><h3>La tua forza</h3><p>${esc(r.forza)}</p></div>
+      <div class="fasi-box">
+        <h3>Le cinque fasi della ricerca-azione</h3>
+        <ol class="fasi" aria-label="Fasi, in ordine; dopo la Valutazione si torna alla Diagnosi">${fasi}</ol>
+        <p class="fasi-ritorno" aria-hidden="true">↺ dalla Valutazione si torna alla Diagnosi</p>
+        <p class="fase-tua"><b>${esc(f.nome)}.</b> ${esc(f.testo)}</p>
+      </div>
+      <div><h3>Che cosa puoi fare</h3><p>${esc(r.fa)} ${esc(r.pratica)}</p></div>
+      <div><h3>Inizia da qui</h3><p>${esc(r.inizia)}</p></div>
+      <div><h3>Lavora con</h3><p><b>${esc(PROFILI[opp].nome)}.</b> ${esc(r.coppia)}</p></div>
+      ${r.nota ? `<p class="ruolo-nota">${esc(r.nota)}</p>` : ""}
+      <p class="src">È un suggerimento, non un incarico: puoi dare una mano anche in altre fasi.</p>
+    </div>
+    <div class="dlg-piede"><button class="btn" id="ruoloChiudi">Chiudi</button></div>
+  </div>`;
+}
+function apriRuolo(codice){
+  const d = $("ruoloDlg"), sc = $("screen"), y = sc ? sc.scrollTop : 0, yw = window.scrollY;
+  d.innerHTML = ruoloHTML(codice);
+  $("ruoloChiudi").onclick = () => d.close();
+  d.onclick = e => { if (e.target === d) d.close(); };   // clic sullo sfondo, fuori dal riquadro
+  d.onclose = () => {
+    const b = $("ruoloBtn"); if (b) b.focus({ preventScroll:true });
+    if (sc) sc.scrollTop = y; window.scrollTo(window.scrollX, yw);   // la pagina resta dov'era
+  };
+  d.showModal();
+  d.querySelector(".dlg-corpo").scrollTop = 0;
+  $("ruoloChiudi").focus({ preventScroll:true });
+  if (sc) sc.scrollTop = y;
 }
 function aiBoxHTML(fi){
   const perc = S.percorso || fi.percorso;
@@ -642,11 +682,12 @@ function graficoKpi(k, i, mese){
       <circle id="kpiDot${i}" r="4.5" cx="${p === null ? -20 : gkX(mese).toFixed(1)}" cy="${p === null ? -20 : y(p).toFixed(1)}" class="kg-dot"${p === null ? ` visibility="hidden"` : ""}/>
     </svg>`;
 }
-function schedaKpiHTML(k, i, mese){
+function schedaKpiHTML(k, i, mese, ruolo){
   const b = benchmarkKpi(k, mese);
   const extra = [k.giu ? "meglio se basso" : "", k.fisso ? "fisso dal mese 1" : ""].filter(Boolean).join(" · ");
   return `<article class="kpi-card">
       <span class="eyebrow">${KPI_TIPI[i]}</span>
+      ${ruolo ? `<span class="kpi-ruolo">Qui si vede il tuo ruolo</span>` : ""}
       <h3>${esc(k.titolo)}</h3>
       <div class="kpi-num"><span class="src">Benchmark del mese</span><b id="kpiV${i}">${b === null ? "Si misura" : esc(testoBenchmark(k, b))}</b></div>
       ${graficoKpi(k, i, mese)}
@@ -674,7 +715,7 @@ function percorsoHTML(st){
     ${cursoreMesiHTML("meseR", mese)}
     <p class="perc-stato" id="percStato" aria-live="polite">${statoPercorso(mese)}</p>
     <p class="perc-stato" id="percEcc"${eccezioneKpi(codice, mese) ? "" : " hidden"}>${eccezioneKpi(codice, mese)}</p>
-    <div class="kpi-grid">${KPI[codice].map((k, i) => schedaKpiHTML(k, i, mese)).join("")}</div>
+    <div class="kpi-grid">${KPI[codice].map((k, i) => schedaKpiHTML(k, i, mese, i === RUOLI[codice].kpi)).join("")}</div>
     <p class="src">Esempio: i punti di partenza sono inventati e gli obiettivi ai mesi 12 e 36 sono ipotesi. Il percorso mostrato vale se ogni obiettivo semestrale viene raggiunto. Nella scheda Excel il calcolo parte dai tuoi dati.</p>
     <div class="row scarica"><button class="btn" id="scarica">Scarica la scheda personale</button><span class="src">Il file si crea sul tuo dispositivo. Nessuno lo riceve.</span></div>
     <p class="src" id="scaricaMsg" role="status"></p>`;
@@ -796,7 +837,8 @@ function result(fromResume){
       <p class="copia-msg" id="copiaMsg" role="status"></p>
       <pre class="copia-pre" id="copiaPre" hidden></pre>
       <p class="demo-note">Demo didattica, casi e dati inventati. <button class="link" id="how2">Come funziona</button></p>
-    </section>`, "result", true);
+    </section>
+    <dialog class="dlg" id="ruoloDlg" aria-labelledby="ruoloT"></dialog>`, "result", true);
   initCube3d(S.scelto || st.codice);
   const legaCarta = () => {
     document.querySelectorAll("[data-ric]").forEach(b => b.onclick = () => {
@@ -806,6 +848,7 @@ function result(fromResume){
       else S.confermato = false;   // «In parte» o «No»: si conferma cliccando uno degli otto profili
       aggiornaCarta(prima !== S.scelto);   // con «Sì» la carta torna al profilo calcolato: anche il cubo
     });
+    if ($("ruoloBtn")) $("ruoloBtn").onclick = () => apriRuolo(S.scelto || st.codice);
     document.querySelectorAll(".pg").forEach(b => b.onclick = () => {
       const prima = S.scelto;
       S.scelto = b.dataset.k === st.codice ? null : b.dataset.k;
@@ -855,6 +898,9 @@ function method(){
   const back = ["method", "direzione"].includes(S.screen) ? S.back : S.screen;
   S.back = back; S.screen = "method";
   const finita = back === "result";
+  const avviso = finita ? CREDITI.avviso : CREDITI.avviso.replace(/\s*Il ruolo nel cambiamento[^]*$/, "");   // prima della fine niente ruoli nel cambiamento
+  const righeRuoli = Object.keys(RUOLI).map(k => [k, RUOLI[k]]).sort((a, b) => a[1].fase - b[1].fase)
+    .map(([k, r]) => `<tr><td>${esc(FASI[r.fase].nome)}</td><td><b>${esc(PROFILI[k].nome)}</b></td><td>${esc(r.ruolo)}</td><td>${esc(r.senza)}</td></tr>`).join("");
   bussola("Qui ti mostro come funziona il gioco: punteggi, privacy e limiti.", "think", { side:"right", p:"libro", f:"lampadina" });
   const righeProfili = Object.entries(PROFILI).map(([k, p]) => `<tr><td class="c">${k.split("").join(" ")}</td><td><b>${p.nome}</b></td><td>${esc(p.convince)}</td><td>${esc(p.esercizio)}</td><td>${esc(p.attenzione)}</td></tr>`).join("");
   const elencoDomande = finita
@@ -869,7 +915,7 @@ function method(){
     : `<p class="src">L'elenco delle domande con il loro asse, e la soluzione delle prove, si vede a fine partita: prima toglierebbe la sorpresa e potrebbe orientare le risposte.</p>`;
   show(`<span class="eyebrow">Dietro le quinte</span>
     <h1>Come funziona</h1>
-    <p class="avviso">${esc(CREDITI.avviso)}</p>
+    <p class="avviso">${esc(avviso)}</p>
     <p class="muted">Cinque scene con un cliente inventato, ${CLIENTE.nome}. Nove domande sul tuo stile e cinque prove con l'AI. Alla fine due esiti separati: non si sommano mai in un voto, e nessuno stile è «più bravo» con l'AI.</p>
 
     <section>
@@ -904,6 +950,16 @@ function method(){
     </section>
 
     ${finita ? `<section>
+      <h2>I ruoli nel cambiamento</h2>
+      <p class="muted">Il percorso segue la ricerca-azione: prima si ascoltano le persone, poi si agisce, e il ciclo si ripete.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Fase</th><th>Profilo</th><th>Ruolo</th><th>Che cosa succede se manca</th></tr></thead>
+        <tbody>${righeRuoli}</tbody>
+      </table></div>
+      <p class="src">L'abbinamento tra fasi e brain style è una proposta del gruppo, non una teoria. Se manca un profilo, il gruppo decide chi ne copre il ruolo.</p>
+    </section>
+
+    <section>
       <h2>Il percorso e i KPI</h2>
       <ul class="list">
         <li>Per ogni profilo ci sono tre KPI: uso dell'AI, qualità dei risultati e il punto di attenzione del profilo.</li>
@@ -930,7 +986,7 @@ function method(){
     <section>
       <h2>Limiti</h2>
       <ul class="list">
-        <li>${esc(CREDITI.avviso)}</li>
+        <li>${esc(avviso)}</li>
         <li>Tre domande per asse sono poche: una sola risposta può spostare il profilo. Per questo il risultato è un'ipotesi e mostra i profili vicini.</li>
         <li>La scelta tra due opzioni semplifica: nella realtà si usano entrambi i modi, a seconda della situazione.</li>
         <li>Le cinque prove sono casi inventati e brevi. L'esito della fiducia dipende anche da come usi il cursore.</li>
