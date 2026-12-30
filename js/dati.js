@@ -186,8 +186,8 @@ const PERCORSI = {
 
 /* Semaforo dei dati: che cosa si può dare all'AI, e con quale strumento. */
 const SEMAFORO = [
-  { colore:"verde",  titolo:"Verde", dati:"Fonti pubbliche e bandi.", strumento:"Claude con account aziendale, anche con ricerca web." },
-  { colore:"giallo", titolo:"Giallo", dati:"Bozze interne e dati resi anonimi.", strumento:"Claude con account aziendale." },
+  { colore:"verde",  titolo:"Verde", dati:"Fonti pubbliche e bandi.", strumento:"AI pubblica con account aziendale, anche con ricerca web." },
+  { colore:"giallo", titolo:"Giallo", dati:"Bozze interne e dati resi anonimi.", strumento:"AI pubblica con account aziendale." },
   { colore:"rosso",  titolo:"Rosso", dati:"Dati personali, documenti riservati e gare.", strumento:"Solo la postazione AI locale approvata. Altrimenti niente AI." }
 ];
 
