@@ -45,11 +45,11 @@ const SCENE = [
    L'ordine a schermo è casuale; l'asse si vede solo nel risultato.
    "p" = oggetto accanto a Bussola quando scegli quell'opzione (stessa espressione per entrambe). */
 const DOMANDE = [
-  { id:"P1", asse:"percezione",
+  { id:"P1", asse:"percezione", fisso:true,
     scena:"Ottavio dice: «Voglio andare all'estero, ma mio figlio non è convinto.»",
     testo:"Che cosa approfondisci per primo?",
-    opzioni:[ { polo:"R", t:"I numeri: vendite, margini, capacità produttiva.", p:"pc",   r:"Partiamo dai numeri." },
-              { polo:"E", t:"Le ragioni di Dario e il clima in famiglia.",     p:"chat", r:"Partiamo dalle persone." } ] },
+    opzioni:[ { polo:"E", t:"Le ragioni del figlio e il clima in famiglia.",              p:"chat", r:"Partiamo dalle persone." },
+              { polo:"R", t:"I numeri dell'azienda: vendite, margini, capacità produttiva.", p:"pc",   r:"Partiamo dai numeri." } ] },
   { id:"P2", asse:"percezione",
     scena:"Due mercati sembrano equivalenti.",
     testo:"Che cosa ti aiuta di più a scegliere?",

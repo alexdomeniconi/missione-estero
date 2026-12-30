@@ -307,10 +307,10 @@ function nextItem(){
 }
 const testaScena = tag => `<div class="qhead"><span class="eyebrow">Scena ${S.scena + 1} · ${esc(SCENE[S.scena].titolo)}</span>${tag}</div>`;
 
-/* ---- Domanda di stile: due opzioni, ordine casuale, nessuna etichetta dell'asse ---- */
+/* ---- Domanda di stile: due opzioni, ordine casuale (fisso se q.fisso), nessuna etichetta dell'asse ---- */
 function stile(q){
   S.screen = "stile"; S.current = q.id;
-  if (!S.ordine[q.id]) S.ordine[q.id] = shuffle(q.opzioni.map((o, i) => i));
+  if (!S.ordine[q.id]) S.ordine[q.id] = q.fisso ? q.opzioni.map((o, i) => i) : shuffle(q.opzioni.map((o, i) => i));
   const opts = S.ordine[q.id].map(i => q.opzioni[i]);
   let sel = (S.prefill && opts.find(o => o.polo === S.prefill)) || null;
   S.prefill = null;
